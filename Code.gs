@@ -14,7 +14,7 @@ var BASE_HEADERS = [
   "মোবাইল নাম্বার", "পেমেন্ট মাধ্যম", "TrxID", "পেমেন্ট স্লিপ লিঙ্ক", "স্ট্যাটাস", "ছবির লিঙ্ক"
 ];
 var EXTRA_HEADERS = [
-  "অতিরিক্ত অতিথিদের নাম", "অতিরিক্ত অতিথির সংখ্যা", "মোট ফি"
+  "লিঙ্গ", "অতিরিক্ত অতিথিদের নাম", "অতিরিক্ত অতিথির সংখ্যা", "মোট ফি"
 ];
 
 function getRegistrationSheet_() {
@@ -60,7 +60,8 @@ function ensureRegistrationSchema_(sheet) {
       if (!nameValues[i][0] && !phoneValues[i][0]) continue;
       if (values[i][0] !== "" && values[i][0] !== null) continue;
 
-      if (header === "অতিরিক্ত অতিথিদের নাম") values[i][0] = "[]";
+      if (header === "লিঙ্গ") values[i][0] = "";
+      else if (header === "অতিরিক্ত অতিথিদের নাম") values[i][0] = "[]";
       else if (header === "অতিরিক্ত অতিথির সংখ্যা") values[i][0] = 0;
       else if (header === "মোট ফি") values[i][0] = REGISTRATION_FEE;
       columnChanged = true;
@@ -72,7 +73,10 @@ function ensureRegistrationSchema_(sheet) {
     }
   });
 
-  if (changed) CacheService.getScriptCache().remove("registration_list_cache_v2");
+  if (changed) {
+    CacheService.getScriptCache().remove("registration_list_cache_v2");
+    CacheService.getScriptCache().remove("registration_list_cache_v3");
+  }
   return columns;
 }
 
@@ -152,6 +156,7 @@ function createStudentFromRow_(row, columns) {
   return {
     timestamp: (row[0] || "").toString(),
     name: (row[2] || "").toString(),
+    gender: (row[columns["লিঙ্গ"] - 1] || "").toString(),
     fatherName: (row[3] || "").toString(),
     motherName: (row[4] || "").toString(),
     batch: (row[5] || "").toString(),
@@ -212,11 +217,11 @@ function doPost(e) {
       }
 
       var registrationCache = CacheService.getScriptCache();
-      var cachedRegistrations = registrationCache.get("registration_list_cache_v2");
+      var cachedRegistrations = registrationCache.get("registration_list_cache_v3");
       if (cachedRegistrations && !data.nocache) return createJsonResponse_(JSON.parse(cachedRegistrations));
 
       var registrations = getStudentList_(sheet, columns);
-      registrationCache.put("registration_list_cache_v2", JSON.stringify(registrations), 120);
+      registrationCache.put("registration_list_cache_v3", JSON.stringify(registrations), 120);
       return createJsonResponse_(registrations);
     }
 
@@ -249,12 +254,17 @@ function doPost(e) {
       sheet.getRange(targetRow, 14).setValue(data.newStatus);
       SpreadsheetApp.flush();
       CacheService.getScriptCache().remove("registration_list_cache_v2");
+      CacheService.getScriptCache().remove("registration_list_cache_v3");
       return createJsonResponse_({ status: "success", message: "স্ট্যাটাস আপডেট হয়েছে।" });
     }
 
     var guestInputs = data.guests === undefined ? [] : data.guests;
     if (!Array.isArray(guestInputs)) {
       return createJsonResponse_({ status: "error", message: "অতিরিক্ত অতিথিদের নামের তথ্য সঠিক নয়।" });
+    }
+    var gender = (data.gender || "").toString().trim();
+    if (["পুরুষ", "মহিলা"].indexOf(gender) === -1) {
+      return createJsonResponse_({ status: "error", message: "লিঙ্গ সঠিকভাবে নির্বাচন করুন।" });
     }
     var guests = guestInputs.map(function (guest) {
       return (guest || "").toString().trim();
@@ -334,12 +344,14 @@ function doPost(e) {
     newRow[12] = payProofLink;
     newRow[13] = "Pending";
     newRow[14] = photoViewLink;
+    newRow[columns["লিঙ্গ"] - 1] = gender;
     newRow[columns["অতিরিক্ত অতিথিদের নাম"] - 1] = JSON.stringify(guests);
     newRow[columns["অতিরিক্ত অতিথির সংখ্যা"] - 1] = guests.length;
     newRow[columns["মোট ফি"] - 1] = totalFee;
 
     sheet.appendRow(newRow);
     CacheService.getScriptCache().remove("registration_list_cache_v2");
+    CacheService.getScriptCache().remove("registration_list_cache_v3");
 
     return createJsonResponse_({
       status: "success",

@@ -41,6 +41,12 @@
     .stat-box.received .stat-value { color: #16a34a; }
     .stat-box.pending .stat-value { color: #d97706; }
     .stat-box.rejected .stat-value { color: #dc2626; }
+    .stat-box.male .stat-value { color: #2563eb; }
+    .stat-box.female .stat-value { color: #db2777; }
+    .gender-filter-card { cursor: pointer; transition: 0.2s; }
+    .gender-filter-card:hover { border-color: #94a3b8; transform: translateY(-1px); }
+    .gender-filter-card.active { border: 2px solid #2563eb; background: #eff6ff; }
+    .gender-filter-card.female.active { border-color: #db2777; background: #fdf2f8; }
 
     .year-filter-card {
       max-width: 1300px;
@@ -139,7 +145,7 @@
       color: #fff;
     }
     .btn-excel { background: #059669; }
-    .btn-token { background: #7c3aed; }
+     .btn-token { background: #7c3aed; }
     .btn-refresh { background: #2563eb; }
     .btn-refresh:disabled { opacity: 0.6; cursor: not-allowed; }
     .btn-logout { background: #ef4444; }
@@ -191,7 +197,7 @@
     .status-select.Received { background: #dcfce7; color: #15803d; border-color: #bbf7d0; }
     .status-select.Rejected { background: #fee2e2; color: #b91c1c; border-color: #fecaca; }
 
-    .action-icons { display: flex; gap: 6px; align-items: center; }
+    .action-icons { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
     .icon-link {
       padding: 5px 8px;
       border-radius: 6px;
@@ -257,6 +263,16 @@
     .modal-img { width: 75px; height: 90px; object-fit: cover; border-radius: 8px; border: 1px solid #cbd5e1; }
     .modal-info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; font-size: 13px; margin-bottom: 15px; }
     .modal-info-grid strong { color: #475569; display: block; font-size: 11.5px; }
+    .modal-address-detail { grid-column: 1 / -1; }
+    .modal-address-detail span { display: block; white-space: pre-line; }
+    .address-cell {
+      min-width: 230px;
+      max-width: 320px;
+      white-space: normal;
+      overflow-wrap: anywhere;
+      font-size: 11.5px;
+      line-height: 1.5;
+    }
     .modal-slip-preview {
       width: 100%; max-height: 250px; object-fit: contain; border-radius: 8px; border: 1px dashed #cbd5e1; margin-top: 8px; background: #f8fafc;
     }
@@ -323,6 +339,7 @@
         </div>
       </div>
       <div class="modal-info-grid">
+        <div><strong>লিঙ্গ:</strong> <span id="mGender"></span></div>
         <div><strong>পিতার নাম:</strong> <span id="mFather"></span></div>
         <div><strong>মাতার নাম:</strong> <span id="mMother"></span></div>
         <div><strong>পেশা:</strong> <span id="mProfession"></span></div>
@@ -330,7 +347,7 @@
         <div><strong>TrxID:</strong> <span id="mTrx" style="font-family:monospace; font-weight:700;"></span></div>
         <div><strong>অতিরিক্ত অতিথি:</strong> <span id="mGuests"></span></div>
         <div><strong>মোট ফি:</strong> <span id="mTotalFee"></span></div>
-        <div><strong>বর্তমান ঠিকানা:</strong> <span id="mAddress"></span></div>
+        <div class="modal-address-detail"><strong>বর্তমান ঠিকানা:</strong> <span id="mAddress"></span></div>
       </div>
       <div style="margin-top: 10px;">
         <span style="font-size:12px; font-weight:700; color:#475569;">পেমেন্ট স্লিপ:</span>
@@ -378,6 +395,16 @@
       <div class="stat-value"><span id="sumRejected">০</span> ৳</div>
       <div class="stat-sub"><span id="countRejected">0</span> জন শিক্ষার্থী</div>
     </div>
+    <div class="stat-box male gender-filter-card" id="maleFilterCard" onclick="setGenderFilter('পুরুষ', this)">
+      <div class="stat-title">পুরুষ</div>
+      <div class="stat-value"><span id="countMale">0</span> জন</div>
+      <div class="stat-sub">নিবন্ধিত পুরুষ শিক্ষার্থী</div>
+    </div>
+    <div class="stat-box female gender-filter-card" id="femaleFilterCard" onclick="setGenderFilter('মহিলা', this)">
+      <div class="stat-title">মহিলা</div>
+      <div class="stat-value"><span id="countFemale">0</span> জন</div>
+      <div class="stat-sub">নিবন্ধিত মহিলা শিক্ষার্থী</div>
+    </div>
     <div class="stat-box">
       <div class="stat-title">সর্বমোট নিবন্ধিত</div>
       <div class="stat-value"><span id="countTotal">0</span> জন</div>
@@ -415,6 +442,7 @@
           <th>শিক্ষার্থীর নাম ও তথ্য</th>
           <th>পাসের সন / ব্যাচ</th>
           <th>মোবাইল নম্বর</th>
+          <th>বর্তমান ঠিকানা</th>
           <th>পেমেন্ট</th>
           <th>TrxID</th>
           <th>স্ট্যাটাস</th>
@@ -423,7 +451,7 @@
       </thead>
       <tbody id="tableBody">
         <tr>
-          <td colspan="7" style="text-align: center; padding: 40px; color: #64748b;">ডাটা লোড হচ্ছে, অনুগ্রহ করে অপেক্ষা করুন...</td>
+          <td colspan="8" style="text-align: center; padding: 40px; color: #64748b;">ডাটা লোড হচ্ছে, অনুগ্রহ করে অপেক্ষা করুন...</td>
         </tr>
       </tbody>
     </table>
@@ -438,6 +466,7 @@
     let allStudents = [];
     let adminAuthToken = sessionStorage.getItem('adminAuthToken') || '';
     let currentStatusFilter = 'ALL';
+    let currentGenderFilter = '';
     let selectedPassingYear = '';
 
     const enToBnMap = {'0':'০','1':'১','2':'২','3':'৩','4':'৪','5':'৫','6':'৬','7':'৭','8':'৮','9':'৯'};
@@ -450,6 +479,13 @@
       return (value || '').toString().replace(/[&<>"']/g, char => ({
         '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
       })[char]);
+    }
+    function getAddressParts(address) {
+      const parts = (address || '').toString().split(',').map(part => part.trim()).filter(Boolean);
+      if (parts.length && !parts[0].includes(':')) {
+        parts[0] = 'গ্রাম / মহল্লা / বাড়ি / রাস্তা: ' + parts[0];
+      }
+      return parts;
     }
     function toEnStr(str) {
       return (str || '').toString().replace(/[০-৯]/g, w => bnToEnMap[w] || w);
@@ -548,7 +584,7 @@
           document.getElementById('loginModal').style.display = 'flex';
         }
         if (tbody) {
-          tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:#dc2626; padding:30px;">
+          tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; color:#dc2626; padding:30px;">
             তথ্য লোড করতে সমস্যা হয়েছে! (${err.message})<br>
             <small style="color:#64748b;">পুনরায় চেষ্টা করতে "🔄 রিফ্রেশ" বাটনে ক্লিক করুন।</small>
           </td></tr>`;
@@ -566,6 +602,8 @@
       const pending = allStudents.filter(s => (s.status || 'Pending') === 'Pending');
       const rejected = allStudents.filter(s => (s.status || '') === 'Rejected');
       const tot = allStudents.length;
+      const male = allStudents.filter(s => (s.gender || s.ling || '').toString().trim() === 'পুরুষ').length;
+      const female = allStudents.filter(s => (s.gender || s.ling || '').toString().trim() === 'মহিলা').length;
 
       const feeTotal = students => students.reduce((sum, student) => {
         const fee = Number(student.totalFee);
@@ -583,6 +621,8 @@
 
       document.getElementById('countTotal').innerText = tot;
       document.getElementById('sumTotal').innerText = toBnNum(feeTotal(received) + feeTotal(pending));
+      document.getElementById('countMale').innerText = toBnNum(male);
+      document.getElementById('countFemale').innerText = toBnNum(female);
 
       document.getElementById('tabCountAll').innerText = tot;
       document.getElementById('tabCountPending').innerText = pending.length;
@@ -637,9 +677,11 @@
       selectedPassingYear = (selectedPassingYear === year) ? '' : year;
       
       const notice = document.getElementById('activeYearNotice');
-      if (selectedPassingYear) {
+      const yearText = selectedPassingYear ? `${toBnNum(selectedPassingYear)} সনের` : '';
+      const genderText = currentGenderFilter ? `${currentGenderFilter} শিক্ষার্থী` : '';
+      if (yearText || genderText) {
         notice.style.display = 'inline';
-        notice.innerText = `🔍 ফিল্টার: ${toBnNum(selectedPassingYear)} সনের শিক্ষার্থী`;
+        notice.innerText = `🔍 ফিল্টার: ${[yearText, genderText].filter(Boolean).join(', ')}`;
       } else {
         notice.style.display = 'none';
       }
@@ -655,12 +697,37 @@
       filterData();
     }
 
+    function setGenderFilter(gender, card) {
+      currentGenderFilter = currentGenderFilter === gender ? '' : gender;
+
+      document.querySelectorAll('.gender-filter-card').forEach(item => item.classList.remove('active'));
+      if (currentGenderFilter) card.classList.add('active');
+
+      const notice = document.getElementById('activeYearNotice');
+      const yearText = selectedPassingYear ? `${toBnNum(selectedPassingYear)} সনের` : '';
+      const genderText = currentGenderFilter ? `${currentGenderFilter} শিক্ষার্থী` : '';
+
+      if (yearText || genderText) {
+        notice.style.display = 'inline';
+        notice.innerText = `🔍 ফিল্টার: ${[yearText, genderText].filter(Boolean).join(', ')}`;
+      } else {
+        notice.style.display = 'none';
+      }
+
+      filterData();
+    }
+
     function filterData() {
       const q = document.getElementById('searchInput').value.trim().toLowerCase();
 
       const filtered = allStudents.filter(s => {
         const st = s.status || 'Pending';
         if (currentStatusFilter !== 'ALL' && st !== currentStatusFilter) return false;
+
+        if (currentGenderFilter) {
+          const gender = (s.gender || s.ling || '').toString().trim();
+          if (gender !== currentGenderFilter) return false;
+        }
 
         if (selectedPassingYear !== '') {
           const itemYear = toEnStr((s.passingYear || s.batch || '').toString().trim());
@@ -670,8 +737,9 @@
         const name = (s.name || '').toLowerCase();
         const phone = (s.phone || '').toString();
         const trx = (s.trxId || '').toLowerCase();
+        const address = (s.address || '').toLowerCase();
 
-        return !q || name.includes(q) || phone.includes(q) || trx.includes(q);
+        return !q || name.includes(q) || phone.includes(q) || trx.includes(q) || address.includes(q);
       });
 
       renderTable(filtered);
@@ -682,7 +750,7 @@
       tbody.innerHTML = '';
 
       if (list.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:35px; color:#64748b;">কোনো শিক্ষার্থীর তথ্য পাওয়া যায়নি।</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding:35px; color:#64748b;">কোনো শিক্ষার্থীর তথ্য পাওয়া যায়নি।</td></tr>`;
         return;
       }
 
@@ -708,13 +776,20 @@
         );
 
         const tr = document.createElement('tr');
+        const gender = s.gender || s.ling || '-';
+        const genderStyle = gender === 'পুরুষ'
+          ? 'background:#dbeafe;color:#1d4ed8;border:1px solid #93c5fd'
+          : gender === 'মহিলা'
+            ? 'background:#fce7f3;color:#be185d;border:1px solid #f9a8d4'
+            : 'background:#f1f5f9;color:#64748b;border:1px solid #cbd5e1';
         tr.innerHTML = `
           <td>
             <div class="user-cell">
               <img src="${thumbUrl}" alt="Photo" class="user-thumb" onerror="this.src='https://via.placeholder.com/38?text=User'">
               <div class="user-meta">
-                <div class="name">${s.name || 'নাম নেই'}</div>
-                <div class="sub">পিতা: ${s.fatherName || '-'} | পেশা: ${s.profession || '-'}</div>
+                <div class="name">${s.name || 'নাম নেই'} <span style="display:inline-block;margin-left:6px;padding:1px 8px;border-radius:12px;font-size:11px;font-weight:800;vertical-align:middle;${genderStyle}">${gender}</span></div>
+                <div class="sub">পিতা: ${s.fatherName || '-'}</div>
+                <div class="sub">পেশা: ${s.profession || '-'}</div>
               </div>
             </div>
           </td>
@@ -725,9 +800,13 @@
           <td>
             <span style="font-family:monospace; font-weight:700;">${cleanPhone}</span>
           </td>
+          <td class="address-cell">
+            ${getAddressParts(s.address).map(part => `<div>${escapeHtml(part)}</div>`).join('') || '-'}
+          </td>
           <td>
             <div><strong>${s.payMethod || 'পেমেন্ট'}</strong></div>
-            <div style="font-size:11.5px; color:#64748b;">মোট: ${toBnNum(Number(s.totalFee) || REG_FEE)} টাকা · অতিথি: ${toBnNum(Number(s.guestCount) || 0)} জন</div>
+            <div style="font-size:11.5px; color:#64748b;">মোট: ${toBnNum(Number(s.totalFee) || REG_FEE)} টাকা</div>
+            <div style="font-size:11.5px; color:#64748b;">অতিথি: ${toBnNum(Number(s.guestCount) || 0)} জন</div>
           </td>
           <td>
             <span style="font-family:monospace; font-size:12px; color:#334155;">${s.trxId || 'N/A'}</span>
@@ -804,6 +883,7 @@
       document.getElementById('mName').innerText = s.name || '';
       document.getElementById('mBatch').innerText = `পাসের সন: ${s.passingYear || '-'} (ব্যাচ: ${s.batch || '-'})`;
       document.getElementById('mPhone').innerText = `মোবাইল: ${s.phone || ''}`;
+      document.getElementById('mGender').innerText = s.gender || s.ling || '-';
       document.getElementById('mFather').innerText = s.fatherName || '-';
       document.getElementById('mMother').innerText = s.motherName || '-';
       document.getElementById('mProfession').innerText = s.profession || '-';
@@ -811,7 +891,7 @@
       document.getElementById('mTrx').innerText = s.trxId || 'N/A';
       document.getElementById('mGuests').innerText = Array.isArray(s.guests) && s.guests.length ? s.guests.map(guest => guest.name).join(', ') : 'নেই';
       document.getElementById('mTotalFee').innerText = toBnNum(Number(s.totalFee) || REG_FEE) + ' টাকা';
-      document.getElementById('mAddress').innerText = s.address || '-';
+      document.getElementById('mAddress').innerText = getAddressParts(s.address).join('\n') || '-';
 
       const slipImg = document.getElementById('mSlip');
       const slipLink = document.getElementById('mSlipLink');
@@ -919,16 +999,27 @@
         return;
       }
 
-      const studentsToExport = selectedPassingYear
-        ? allStudents.filter(s => toEnStr((s.passingYear || s.batch || '').toString().trim()) === selectedPassingYear)
-        : allStudents;
+      const studentsToExport = allStudents.filter(s => {
+        if (selectedPassingYear) {
+          const itemYear = toEnStr((s.passingYear || s.batch || '').toString().trim());
+          if (itemYear !== selectedPassingYear) return false;
+        }
+        if (currentGenderFilter) {
+          const gender = (s.gender || s.ling || '').toString().trim();
+          if (gender !== currentGenderFilter) return false;
+        }
+        if (currentStatusFilter !== 'ALL') {
+          if ((s.status || 'Pending') !== currentStatusFilter) return false;
+        }
+        return true;
+      });
       if (studentsToExport.length === 0) {
-        alert("নির্বাচিত সনের কোনো ডাটা পাওয়া যায়নি!");
+        alert("নির্বাচিত ফিল্টারে কোনো ডাটা পাওয়া যায়নি!");
         return;
       }
 
       let csv = '\uFEFF';
-      csv += 'তারিখ,নাম,পিতার নাম,মাতার নাম,ব্যাচ,পাসের সন,পেশা,ঠিকানা,মোবাইল,পেমেন্ট মাধ্যম,TrxID,স্ট্যাটাস,পেমেন্ট স্লিপ,ছবির লিঙ্ক,অতিরিক্ত অতিথি,অতিথি সংখ্যা,মোট ফি\n';
+      csv += 'তারিখ,নাম,লিঙ্গ,পিতার নাম,মাতার নাম,ব্যাচ,পাসের সন,পেশা,ঠিকানা,মোবাইল,পেমেন্ট মাধ্যম,TrxID,স্ট্যাটাস,পেমেন্ট স্লিপ,ছবির লিঙ্ক,অতিরিক্ত অতিথি,অতিথি সংখ্যা,মোট ফি\n';
 
       studentsToExport.forEach(s => {
         let cleanPhone = (s.phone || '').toString().trim().replace(/^'+/, '');
@@ -937,6 +1028,7 @@
         const row = [
           `"${(s.timestamp || '').toString().replace(/"/g, '""')}"`,
           `"${(s.name || '').replace(/"/g, '""')}"`,
+          `"${((s.gender || s.ling || '').toString()).replace(/"/g, '""')}"`,
           `"${(s.fatherName || '').replace(/"/g, '""')}"`,
           `"${(s.motherName || '').replace(/"/g, '""')}"`,
           `"${(s.batch || '').toString().replace(/"/g, '""')}"`,
@@ -959,7 +1051,12 @@
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
       const link = document.createElement("a");
       link.href = URL.createObjectURL(blob);
-      const scope = (selectedPassingYear || 'All_Years').replace(/[\\/:*?"<>|]/g, '_');
+      const scopeParts = [
+        selectedPassingYear || 'All_Years',
+        currentGenderFilter || 'All_Genders',
+        currentStatusFilter === 'ALL' ? 'All_Status' : currentStatusFilter
+      ];
+      const scope = scopeParts.join('_').replace(/[\\/:*?"<>|]/g, '_');
       link.download = `Swastipur_Madrasa_Registrations_${scope}_${new Date().toLocaleDateString('en-GB').replace(/\//g, '-')}.csv`;
       link.click();
     }

@@ -586,6 +586,27 @@
     .pay-opt input { cursor: pointer; transform: scale(1.2); }
     .pay-opt:hover { border-color: #2563eb; background: #eff6ff; }
 
+    .gender-options {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(120px, 180px));
+      gap: 12px;
+    }
+    .gender-opt {
+      border: 1.5px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      background: #fff;
+      font-size: 14px;
+      font-weight: 700;
+      transition: 0.2s;
+    }
+    .gender-opt input { cursor: pointer; transform: scale(1.2); }
+    .gender-opt:hover { border-color: #2563eb; background: #eff6ff; }
+
     .photo-preview { display: flex; align-items: center; gap: 15px; margin-top: 10px; }
     .preview-box { width: 95px; height: 115px; border: 2px dashed #94a3b8; border-radius: 6px; display: flex; align-items: center; justify-content: center; overflow: hidden; background: #f8fafc; font-size: 12px; color: #94a3b8; }
     .preview-box img { width: 100%; height: 100%; object-fit: cover; }
@@ -706,6 +727,20 @@
           <label>নাম (বাংলায়) <span class="required">*</span></label>
           <input type="text" id="name" class="bn-only" placeholder="আপনার পূর্ণ নাম বাংলায় লিখুন" required>
           <div class="warn-msg">শুধুমাত্র বাংলা অক্ষর লিখুন!</div>
+        </div>
+
+        <div class="form-group">
+          <label>লিঙ্গ <span class="required">*</span></label>
+          <div class="gender-options">
+            <label class="gender-opt">
+              <input type="radio" name="gender" value="পুরুষ" required>
+              পুরুষ
+            </label>
+            <label class="gender-opt">
+              <input type="radio" name="gender" value="মহিলা" required>
+              মহিলা
+            </label>
+          </div>
         </div>
 
         <div class="form-group">
@@ -1534,6 +1569,7 @@
 
       const payload = {
         name: document.getElementById('name').value.trim(),
+        gender: document.querySelector('input[name="gender"]:checked').value,
         fatherName: document.getElementById('fatherName').value.trim(),
         motherName: document.getElementById('motherName').value.trim(),
         batch: document.getElementById('batch').value,
