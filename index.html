@@ -848,8 +848,8 @@
             </div>
 
             <div class="form-group">
-              <label>পেমেন্ট স্লিপ / স্ক্রিনশট <span class="required">*</span></label>
-              <input type="file" id="payProof" accept="image/*" required>
+              <label>পেমেন্ট স্লিপ / স্ক্রিনশট (ঐচ্ছিক)</label>
+              <input type="file" id="payProof" accept="image/*">
               <div class="photo-preview">
                 <div class="preview-box" id="payProofPreview" style="width: 140px; height: 90px;">স্লিপ নেই</div>
                 <small style="color: #64748b;">(সফল পেমেন্টের স্ক্রিনশট বা রসিদ আপলোড করুন)</small>
@@ -1495,6 +1495,9 @@
           document.getElementById('payProofPreview').innerHTML = `<img src="${base64PayProof}">`;
         };
         reader.readAsDataURL(file);
+      } else {
+        base64PayProof = '';
+        document.getElementById('payProofPreview').innerHTML = 'স্লিপ নেই';
       }
     });
 
@@ -1513,11 +1516,6 @@
 
       if (!base64Photo) {
         alert('অনুগ্রহ করে আপনার একটি পাসপোর্ট সাইজ ছবি নির্বাচন করুন!');
-        return;
-      }
-
-      if (!base64PayProof) {
-        alert('অনুগ্রহ করে পেমেন্ট স্লিপ বা স্ক্রিনশট আপলোড করুন!');
         return;
       }
 
