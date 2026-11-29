@@ -6,6 +6,7 @@
   <title>সুবর্ণজয়ন্তী উৎসব - স্বস্তিপুর ইসলামিয়া দাখিল মাদ্রাসা</title>
   <!-- html2canvas library -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
     body { background: #f0f4f9; color: #1e293b; line-height: 1.6; }
@@ -203,6 +204,8 @@
       margin: 15px 0;
       display: block;
     }
+    .ticket-download-item { margin: 16px 0; padding: 12px; border: 1px solid #e2e8f0; border-radius: 10px; }
+    .ticket-download-label { color: #1e3a8a; font-size: 15px; font-weight: 800; }
     .btn-popup-download {
       background: linear-gradient(135deg, #16a34a 0%, #15803d 100%);
       color: #ffffff;
@@ -418,6 +421,21 @@
       padding: 22px 20px;
       margin: 25px 0 20px 0;
     }
+    .guest-list-box {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 16px;
+      margin: 18px 0;
+    }
+    .guest-list-title { color: #1e3a8a; font-weight: 700; margin-bottom: 5px; }
+    .guest-list-help { color: #64748b; font-size: 13px; margin-bottom: 10px; }
+    .extra-guest-row { display: flex; align-items: flex-start; gap: 8px; margin-top: 10px; }
+    .guest-name-field { flex: 1; min-width: 0; }
+    .guest-name-input { width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 7px; font-size: 14px; }
+    .btn-remove-guest { border: 0; border-radius: 7px; background: #fee2e2; color: #b91c1c; padding: 10px 12px; font-weight: 700; cursor: pointer; }
+    .btn-add-guest { border: 1px solid #2563eb; border-radius: 7px; background: #eff6ff; color: #1d4ed8; padding: 8px 12px; font-weight: 700; cursor: pointer; margin-top: 10px; }
+    .guest-fee-summary { margin-top: 12px; padding-top: 10px; border-top: 1px dashed #cbd5e1; color: #334155; font-size: 14px; font-weight: 700; }
     .fee-badge-container {
       display: flex;
       align-items: center;
@@ -549,17 +567,9 @@
     <div class="modal-content-box" onclick="event.stopPropagation()">
       <button class="modal-close-btn" onclick="closeImagePopup()">✕</button>
       <h3 style="color:#1e3a8a; font-size: 18px; margin-top: 4px;">🎉 আপনার ডিজিটাল আমন্ত্রণপত্র তৈরি হয়েছে</h3>
-      <p style="font-size: 12.5px; color:#64748b; margin-top: 2px;">নিচের ছবিটি দেখে নিন অথবা ডাউনলোড বাটনে ক্লিক করুন</p>
-      
-      <!-- Rendered Image Placeholder -->
-      <img id="popupCardImg" src="" alt="আমন্ত্রণপত্র" class="rendered-card-img">
-
-      <div style="margin-top: 10px;">
-        <a id="btnDownloadFromPopup" href="" download="Amontron_Patra.jpg" class="btn-popup-download">
-          📥 আমন্ত্রণপত্রটি ডাউনলোড করুন (JPG)
-        </a>
-      </div>
-      <p style="font-size: 11px; color:#94a3b8; margin-top: 8px;">(মোবাইলে ডাউনলোড না হলে ছবির ওপর আঙুল দিয়ে ধরে রেখে "Save Image" করতে পারেন)</p>
+      <p style="font-size: 12.5px; color:#64748b; margin-top: 2px;">প্রত্যেক ব্যক্তির আমন্ত্রণপত্র আলাদা JPG হিসেবে ডাউনলোড করুন</p>
+      <div id="popupCards"></div>
+      <p style="font-size: 11px; color:#94a3b8; margin-top: 8px;">মোবাইলে ডাউনলোড না হলে ছবির ওপর আঙুল দিয়ে ধরে রেখে “Save Image” করতে পারেন।</p>
     </div>
   </div>
 
@@ -580,7 +590,7 @@
     <div>
       <span class="festival-sub">সাবেক ছাত্রছাত্রীদের রেজিস্ট্রেশন কার্যক্রম চলছে</span>
     </div>
-    <div class="registration-deadline">⏳ রেজিস্ট্রেশনের শেষ সময়: ৩১ ডিসেম্বর ২০২৬, রাত ১১:৫৯ পর্যন্ত</div>
+    <div class="registration-deadline">⏳ রেজিস্ট্রেশনের শেষ সময়: ৩১ জানুয়ারি  ২০২৭, রাত ১১:৫৯ পর্যন্ত</div>
     <div class="slogan-pill">"একই মাদ্রাসা, একই পরিবার চিরদিন..."</div>
   </header>
 
@@ -686,6 +696,14 @@
           <input type="tel" id="phone" placeholder="01XXXXXXXXX" required>
         </div>
 
+        <div class="guest-list-box">
+          <div class="guest-list-title">অতিরিক্ত অতিথি (ঐচ্ছিক)</div>
+          <div class="guest-list-help">নিবন্ধনকারীর ফি ১,০০০ টাকা। প্রত্যেক অতিরিক্ত অতিথির জন্য ৪০০ টাকা যোগ হবে। প্রত্যেক ব্যক্তির খাবার গ্রহণের হিসাব আলাদাভাবে রাখা হবে।</div>
+          <div id="extraGuests"></div>
+          <button type="button" class="btn-add-guest" onclick="addExtraGuest()">＋ অতিথির নাম যোগ করুন</button>
+          <div class="guest-fee-summary" id="guestFeeSummary"></div>
+        </div>
+
         <div class="form-group">
           <label>পাসপোর্ট সাইজ ছবি <span class="required">*</span></label>
           <input type="file" id="photo" accept="image/*" required>
@@ -698,7 +716,7 @@
         <div class="payment-box">
           <div class="fee-badge-container">
             <span class="title">💳 রেজিস্ট্রেশন চাঁদা পরিশোধের মাধ্যম</span>
-            <span class="fee-tag">ফি: ১০০০  (এক হাজার টাকা)</span>
+            <span class="fee-tag">মোট ফি: <span id="totalFeeBadge">১০০০</span> টাকা</span>
           </div>
 
           <div class="payment-instruction-card">
@@ -711,18 +729,18 @@
             </div>
             <div id="copyToast">✅ আপনার Send Money নম্বর কপি হয়েছে! বিকাশ/নগদ অ্যাপে পেস্ট করে নিশ্চিন্তে টাকা পাঠান।</div>
             <div style="margin-top: 10px;" id="feeInstruction">
-              বিকাশ (bKash) পার্সোনাল নম্বরে খরচ সহ <span class="amount-highlight">১০০০  টাকা</span> Send Money করুন।
+              বিকাশ (bKash) পার্সোনাল নম্বরে খরচ সহ <span class="amount-highlight">১০০০ টাকা</span> Send Money করুন।
             </div>
           </div>
 
           <div class="pay-methods">
             <label class="pay-opt">
               <input type="radio" name="payMethod" value="বিকাশ (bKash)" checked onchange="updatePaymentMethod(this.value)"> 
-              বিকাশ (Send Money ১০০০  টাকা)
+              বিকাশ (Send Money <span id="bkashAmount">১০০০</span> টাকা)
             </label>
             <label class="pay-opt">
               <input type="radio" name="payMethod" value="নগদ (Nagad)" onchange="updatePaymentMethod(this.value)"> 
-              নগদ (Send Money ১০০০  টাকা)
+              নগদ (Send Money <span id="nagadAmount">১০০০</span> টাকা)
             </label>
           </div>
 
@@ -744,7 +762,7 @@
           </div>
         </div>
 
-        <button type="submit" id="btnSubmit" class="btn-submit" style="display: none;">১০০০  টাকা ফি সহ নিবন্ধন সম্পন্ন করুন</button>
+        <button type="submit" id="btnSubmit" class="btn-submit" style="display: none;">১০০০ টাকা ফি সহ নিবন্ধন সম্পন্ন করুন</button>
         <div id="statusMsg" class="status-msg"></div>
       </form>
     </section>
@@ -765,6 +783,65 @@
 
   <script>
     const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxhGJXqi5sqTO-WrAO5oGgiQxFfRKJ7lOA7M7XUS3LqLTnCgOjMqoDInP2TsvXU5l3hOw/exec';
+    const REGISTRATION_FEE = 1000;
+    const EXTRA_GUEST_FEE = 400;
+
+    function escapeHtml(value) {
+      return (value || '').toString().replace(/[&<>"']/g, char => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      })[char]);
+    }
+
+    function getExtraGuestNames() {
+      return Array.from(document.querySelectorAll('.guest-name-input')).map(input => input.value.trim());
+    }
+
+    function getTotalFee() {
+      return REGISTRATION_FEE + getExtraGuestNames().length * EXTRA_GUEST_FEE;
+    }
+
+    function formatBnAmount(amount) {
+      return amount.toString().replace(/[0-9]/g, digit => enToBnMap[digit] || digit);
+    }
+
+    function addExtraGuest() {
+      const container = document.getElementById('extraGuests');
+      const row = document.createElement('div');
+      row.className = 'extra-guest-row';
+      row.innerHTML = `
+        <div class="guest-name-field">
+          <input type="text" class="guest-name-input" placeholder="অতিরিক্ত অতিথির নাম বাংলায় লিখুন" required>
+          <div class="warn-msg">শুধুমাত্র বাংলা অক্ষর লিখুন!</div>
+        </div>
+        <button type="button" class="btn-remove-guest">বাদ দিন</button>
+      `;
+
+      const input = row.querySelector('.guest-name-input');
+      attachBanglaOnlyHandler(input);
+      row.querySelector('.btn-remove-guest').addEventListener('click', function () {
+        row.remove();
+        updateFeeSummary();
+      });
+      container.appendChild(row);
+      updateFeeSummary();
+    }
+
+    function updateFeeSummary() {
+      const guestCount = document.querySelectorAll('.guest-name-input').length;
+      const totalFee = REGISTRATION_FEE + guestCount * EXTRA_GUEST_FEE;
+      const formattedFee = formatBnAmount(totalFee);
+      const formattedCount = formatBnAmount(guestCount);
+
+      document.getElementById('guestFeeSummary').innerText =
+        `মূল ফি ১,০০০ + অতিরিক্ত অতিথি ${formattedCount} × ৪০০ = মোট ${formattedFee} টাকা`;
+      document.getElementById('totalFeeBadge').innerText = formattedFee;
+      document.getElementById('bkashAmount').innerText = formattedFee;
+      document.getElementById('nagadAmount').innerText = formattedFee;
+      document.getElementById('btnSubmit').innerText = `${formattedFee} টাকা ফি সহ নিবন্ধন সম্পন্ন করুন`;
+
+      const selectedMethod = document.querySelector('input[name="payMethod"]:checked');
+      updatePaymentMethod(selectedMethod ? selectedMethod.value : 'বিকাশ (bKash)');
+    }
 
     function copyPaymentNumber() {
       const num = "01705369861";
@@ -789,17 +866,18 @@
     });
 
     const bnRegex = /[a-zA-Z]/;
-    document.querySelectorAll('.bn-only').forEach(el => {
+    function attachBanglaOnlyHandler(el) {
       el.addEventListener('input', function() {
         const warn = this.nextElementSibling;
         if (bnRegex.test(this.value)) {
           this.value = this.value.replace(/[a-zA-Z]/g, '');
           if (warn && warn.classList.contains('warn-msg')) warn.style.display = 'block';
-        } else {
-          if (warn && warn.classList.contains('warn-msg')) warn.style.display = 'none';
+        } else if (warn && warn.classList.contains('warn-msg')) {
+          warn.style.display = 'none';
         }
       });
-    });
+    }
+    document.querySelectorAll('.bn-only').forEach(attachBanglaOnlyHandler);
 
     const enToBnMap = {'0':'০','1':'১','2':'২','3':'৩','4':'৪','5':'৫','6':'৬','7':'৭','8':'৮','9':'৯'};
     function toBnYear(yr) { return yr.toString().replace(/[0-9]/g, w => enToBnMap[w]); }
@@ -835,10 +913,11 @@
 
     function updatePaymentMethod(method) {
       const feeText = document.getElementById('feeInstruction');
+      const amount = formatBnAmount(getTotalFee());
       if (method === 'বিকাশ (bKash)') {
-        feeText.innerHTML = 'বিকাশ (bKash) পার্সোনাল নম্বরে খরচ সহ <span class="amount-highlight">১০০০  টাকা</span> Send Money করুন।';
+        feeText.innerHTML = `বিকাশ (bKash) পার্সোনাল নম্বরে খরচ সহ <span class="amount-highlight">${amount} টাকা</span> Send Money করুন।`;
       } else if (method === 'নগদ (Nagad)') {
-        feeText.innerHTML = 'নগদ (Nagad) পার্সোনাল নম্বরে খরচ সহ <span class="amount-highlight">১০০০  টাকা</span> Send Money করুন।';
+        feeText.innerHTML = `নগদ (Nagad) পার্সোনাল নম্বরে খরচ সহ <span class="amount-highlight">${amount} টাকা</span> Send Money করুন।`;
       }
     }
 
@@ -861,6 +940,106 @@
       document.getElementById('imageModalPopup').style.display = 'none';
     }
 
+    function createCardFileName(name, type) {
+      const safeName = (name || 'attendee').replace(/[\\/:*?"<>|]/g, '_').replace(/\s+/g, '_');
+      const prefix = type === 'অতিরিক্ত অতিথি' ? 'Guest' : 'Registrant';
+      return `Amontron_Patra_${prefix}_${safeName}.jpg`;
+    }
+
+    async function renderInvitationCard(student, attendee, index, total, photoData) {
+      const sandbox = document.getElementById('offscreenCardContainer');
+      const guests = Array.isArray(student.guests) ? student.guests : [];
+      const isGuest = attendee.type === 'অতিরিক্ত অতিথি';
+      const attendeeLabel = isGuest ? 'অতিরিক্ত অতিথি' : 'নিবন্ধনকারী';
+      const feeText = isGuest
+        ? 'অতিরিক্ত অতিথি ফি: ৪০০ টাকা (নিবন্ধন ফি-র সঙ্গে পরিশোধিত)'
+        : `মোট নিবন্ধন ফি: ${formatBnAmount(student.totalFee || REGISTRATION_FEE)} টাকা`;
+
+      sandbox.innerHTML = `
+        <div class="printable-canvas-card" id="sandboxCardElement">
+          <div class="card-watermark">৫০</div>
+          <div class="card-inner-content">
+            <div class="meta-row">
+              <span>টিকিট ${formatBnAmount(index + 1)} / ${formatBnAmount(total)}</span>
+              <span>ইস্যু: সুবর্ণজয়ন্তী পরিষদ</span>
+            </div>
+            <div class="card-head-center">
+              <div class="bismillah-txt">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
+              <div class="inst-title-main">স্বস্তিপুর ইসলামিয়া দাখিল মাদ্রাসা</div>
+              <div style="font-size:13px; color:#64748b;">স্বস্তিপুর, কুষ্টিয়া সদর, কুষ্টিয়া</div>
+              <div><span class="badge-pill-header">⚜️ সুবর্ণজয়ন্তী উৎসবের বিশেষ আমন্ত্রণপত্র ⚜️</span></div>
+            </div>
+            <table class="identity-table">
+              <tr>
+                <td class="photo-cell"><img class="photo-frame" src="${photoData}" alt="ছবি"></td>
+                <td class="info-cell">
+                  <div class="guest-salutation">${attendeeLabel}</div>
+                  ${isGuest ? '<div style="display:inline-block; margin:3px 0; padding:3px 9px; border-radius:14px; background:#fef3c7; color:#b45309; font-size:12px; font-weight:800;">অতিরিক্ত অতিথি</div>' : ''}
+                  <div class="guest-title-name">${escapeHtml(attendee.name)}</div>
+                  <div class="guest-meta-lines">
+                    ${isGuest
+                      ? `<div><strong>যাঁর সঙ্গে নিবন্ধিত:</strong> ${escapeHtml(student.name)}</div>
+                         <div><strong>যোগাযোগের নম্বর:</strong> ${escapeHtml(student.phone)}</div>`
+                      : `<div><strong>পিতার নাম:</strong> ${escapeHtml(student.fatherName)}</div>
+                         <div><strong>দাখিল/এসএসসি পাসের সন:</strong> ${escapeHtml(student.passingYear)} (ব্যাচ: ${escapeHtml(student.batch)})</div>
+                         <div><strong>বর্তমান পেশা:</strong> ${escapeHtml(student.profession)}</div>
+                         <div><strong>মোবাইল নম্বর:</strong> ${escapeHtml(student.phone)}</div>`}
+                  </div>
+                </td>
+                <td class="qr-cell">
+                  <div id="ticketQr" style="width:100px; height:100px; margin:0 auto;"></div>
+                  <div style="font-size:10px; color:#64748b; margin-top:3px; font-weight:700;">স্বতন্ত্র যাচাইকৃত QR</div>
+                </td>
+              </tr>
+            </table>
+            <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:7px; padding:9px 12px; margin:-8px 0 16px; font-size:12.5px; color:#334155;">
+              <strong>${feeText}</strong>
+              ${!isGuest && guests.length ? `<br><strong>অতিরিক্ত অতিথি:</strong> ${guests.map(guest => escapeHtml(guest.name)).join(', ')}` : ''}
+            </div>
+            <div class="invitation-letter-box">
+              আসসালামু আলাইকুম ওয়া রাহমাতুল্লাহ। স্বস্তিপুর ইসলামিয়া দাখিল মাদ্রাসার গৌরবময় পথচলার ৫০ বছর পূর্তি উপলক্ষে আয়োজিত <strong>“সুবর্ণজয়ন্তী উৎসব”</strong>-এ আপনাকে মাদ্রাসার পক্ষ থেকে সাদর আমন্ত্রণ জানাচ্ছি। আপনার উপস্থিতি আমাদের মিলনমেলাকে আরও মহিমান্বিত ও স্মরণীয় করে তুলবে।
+            </div>
+            <table class="footer-identity-table">
+              <tr>
+                <td style="text-align:left;">
+                  <div style="color:#0f172a; font-weight:700; font-size:13px; margin-bottom:4px;">${feeText}</div>
+                  <table class="verified-seal-tag"><tr><td style="padding-right:6px;"><div style="width:16px; height:16px; background:#16a34a; color:#fff; border-radius:50%; text-align:center; font-size:10px; line-height:16px; font-weight:900;">✔</div></td><td style="color:#15803d; font-weight:800; font-size:12.5px; white-space:nowrap;">অনুমোদিত ও নিবন্ধিত প্রতিনিধি</td></tr></table>
+                </td>
+                <td style="text-align:right;">
+                  <div style="font-size:14px; font-weight:800; color:#0f172a;">আহ্বায়ক ও মাদ্রাসা কর্তৃপক্ষ</div>
+                  <div style="font-size:12.5px; color:#475569;">সুবর্ণজয়ন্তী উদযাপন পরিষদ</div>
+                  <div style="font-size:11px; color:#64748b; margin-top:2px; font-style:italic;">(এটি সিস্টেম জেনারেটেড ডিজিটাল কপি)</div>
+                </td>
+              </tr>
+            </table>
+            <div style="border-top:1px dotted #cbd5e1; margin-top:15px; padding-top:8px; display:flex; justify-content:space-between; align-items:center; font-size:11px; color:#64748b;">
+              <div>কারিগরি তত্ত্বাবধানে: <strong style="color:#1e3a8a;">🛡️ RS BD SOFT</strong></div>
+              <div style="font-style:italic; font-size:10px; color:#94a3b8;">IT & Software Oversight Cell</div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      const qrContainer = sandbox.querySelector('#ticketQr');
+      new QRCode(qrContainer, {
+        text: `SIDM-TICKET-${attendee.ticketToken}`,
+        width: 100,
+        height: 100,
+        correctLevel: QRCode.CorrectLevel.M
+      });
+      const qrCanvas = qrContainer.querySelector('canvas');
+      if (!qrCanvas) throw new Error('QR কোড তৈরি করা যায়নি।');
+
+      const card = sandbox.querySelector('#sandboxCardElement');
+      const canvas = await html2canvas(card, {
+        scale: 2,
+        useCORS: true,
+        width: 800,
+        backgroundColor: '#fffdf7'
+      });
+      return canvas.toDataURL('image/jpeg', 0.95);
+    }
+
     // Status Check & Instant Popup Card Generator
     function checkUserStatus() {
       let qPhone = toEnglishDigits(document.getElementById('checkPhoneInput').value.trim()).replace(/^'+/, '');
@@ -877,17 +1056,13 @@
       resultBox.style.display = 'block';
       resultBox.innerHTML = '<div style="text-align:center; color:#64748b; padding:15px;">মাদ্রাসার কেন্দ্রীয় ডাটাবেজে আপনার আমন্ত্রণপত্র খোঁজা হচ্ছে, অপেক্ষা করুন...</div>';
 
-      fetch(SCRIPT_URL)
+      fetch(`${SCRIPT_URL}?lookupPhone=${encodeURIComponent(qPhone)}&_t=${Date.now()}`)
         .then(res => res.json())
         .then(async data => {
           btn.disabled = false;
           btn.innerText = 'আমন্ত্রণপত্র খুঁজুন';
 
-          const student = data.find(s => {
-            let sp = (s.phone || '').toString().trim().replace(/^'+/, '');
-            if (sp.length === 10 && sp.startsWith('1')) sp = '0' + sp;
-            return sp === qPhone;
-          });
+          const student = data.student;
 
           if (!student) {
             resultBox.innerHTML = '<div style="background:#fee2e2; color:#dc2626; padding:14px; border-radius:8px; font-weight:700; text-align:center;">❌ এই মোবাইল নম্বরে কোনো রেজিস্ট্রেশন তথ্য পাওয়া যায়নি।</div>';
@@ -900,8 +1075,6 @@
             photoId = student.photoLink.split('/d/')[1].split('/')[0];
           }
           const rawImgUrl = photoId ? `https://lh3.googleusercontent.com/d/${photoId}` : 'https://via.placeholder.com/110x130?text=Photo';
-          const qrCodeUrl = `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=SIDM-VERIFIED-${student.phone}`;
-
           if (st === 'Pending') {
             resultBox.innerHTML = `
               <div style="background:#fef3c7; border:1.5px solid #f59e0b; border-radius:10px; padding:18px; text-align:center;">
@@ -922,119 +1095,45 @@
             return;
           }
 
-          resultBox.innerHTML = '<div style="text-align:center; color:#2563eb; padding:15px; font-weight:700;">আমন্ত্রণপত্রটি হাই-কোয়ালিটি ছবি হিসেবে তৈরি হচ্ছে...</div>';
-          
-          const [base64StudentPhoto, base64QrCode] = await Promise.all([
-            toDataURL(rawImgUrl),
-            toDataURL(qrCodeUrl)
-          ]);
+          const guests = Array.isArray(student.guests) ? student.guests : [];
+          const attendees = [
+            { name: student.name, ticketToken: student.ticketToken, type: 'নিবন্ধনকারী' },
+            ...guests.map(guest => ({
+              name: guest.name,
+              ticketToken: guest.ticketToken,
+              type: 'অতিরিক্ত অতিথি'
+            }))
+          ];
+          if (attendees.some(attendee => !attendee.ticketToken)) {
+            resultBox.innerHTML = '<div style="background:#fee2e2; color:#b91c1c; padding:14px; border-radius:8px; text-align:center;">এক বা একাধিক ব্যক্তির নিরাপদ QR টিকিট তৈরি হয়নি। অ্যাডমিনের সঙ্গে যোগাযোগ করুন।</div>';
+            return;
+          }
 
-          // Render Desktop-sized Perfect Card in Offscreen Sandbox (৮০০px ফিক্সড উইডথ)
+          resultBox.innerHTML = '<div style="text-align:center; color:#2563eb; padding:15px; font-weight:700;">আমন্ত্রণপত্রটি হাই-কোয়ালিটি ছবি হিসেবে তৈরি হচ্ছে...</div>';
+          const base64StudentPhoto = await toDataURL(rawImgUrl);
+          const popupCards = document.getElementById('popupCards');
+          popupCards.innerHTML = '';
           const sandbox = document.getElementById('offscreenCardContainer');
           sandbox.style.visibility = 'visible';
-          sandbox.innerHTML = `
-            <div class="printable-canvas-card" id="sandboxCardElement">
-              <div class="card-watermark">৫০</div>
-              <div class="card-inner-content">
-                <div class="meta-row">
-                  <span>ডকুমেন্ট আইডি: SIDM-50-${student.phone.slice(-4)}</span>
-                  <span>ইস্যু: সুবর্ণজয়ন্তী পরিষদ</span>
-                </div>
 
-                <div class="card-head-center">
-                  <div class="bismillah-txt">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
-                  <div class="inst-title-main">স্বস্তিপুর ইসলামিয়া দাখিল মাদ্রাসা</div>
-                  <div style="font-size:13px; color:#64748b;">স্বস্তিপুর, কুষ্টিয়া সদর, কুষ্টিয়া</div>
-                  <div><span class="badge-pill-header">⚜️ সুবর্ণজয়ন্তী উৎসবের বিশেষ আমন্ত্রণপত্র ⚜️</span></div>
-                </div>
+          for (let i = 0; i < attendees.length; i++) {
+            const attendee = attendees[i];
+            const imgData = await renderInvitationCard(student, attendee, i, attendees.length, base64StudentPhoto);
+            const item = document.createElement('div');
+            item.className = 'ticket-download-item';
+            item.innerHTML = `
+              <div class="ticket-download-label">${escapeHtml(attendee.type)}: ${escapeHtml(attendee.name)}</div>
+              <img src="${imgData}" alt="${escapeHtml(attendee.type)} আমন্ত্রণপত্র" class="rendered-card-img">
+              <a href="${imgData}" download="${createCardFileName(attendee.name, attendee.type)}" class="btn-popup-download">
+                📥 ${escapeHtml(attendee.name)}-এর আমন্ত্রণপত্র ডাউনলোড
+              </a>
+            `;
+            popupCards.appendChild(item);
+          }
 
-                <table class="identity-table">
-                  <tr>
-                    <td class="photo-cell">
-                      <img class="photo-frame" src="${base64StudentPhoto}" alt="ছবি">
-                    </td>
-                    <td class="info-cell">
-                      <div class="guest-salutation">সম্মানিত প্রাক্তন শিক্ষার্থী,</div>
-                      <div class="guest-title-name">${student.name}</div>
-                      <div class="guest-meta-lines">
-                        <div><strong>পিতার নাম:</strong> ${student.fatherName}</div>
-                        <div><strong>দাখিল/এসএসসি পাসের সন:</strong> ${student.passingYear} (ব্যাচ: ${student.batch})</div>
-                        <div><strong>বর্তমান পেশা:</strong> ${student.profession}</div>
-                        <div><strong>মোবাইল নম্বর:</strong> ${student.phone}</div>
-                      </div>
-                    </td>
-                    <td class="qr-cell">
-                      <img class="qr-frame" src="${base64QrCode}" alt="QR">
-                      <div style="font-size:10px; color:#64748b; margin-top:3px; font-weight:700;">ডিজিটাল ভেরিফাইড</div>
-                    </td>
-                  </tr>
-                </table>
-
-                <div class="invitation-letter-box">
-                  আসসালামু আলাইকুম ওয়া রাহমাতুল্লাহ। স্বস্তিপুর ইসলামিয়া দাখিল মাদ্রাসার গৌরবময় পথচলার ৫০ বছর পূর্তি উপলক্ষে আয়োজিত <strong>"সুবর্ণজয়ন্তী উৎসব"</strong>-এ আপনাকে মাদ্রাসার পক্ষ থেকে অত্যন্ত প্রীতি ও আনন্দের সাথে সাদর আমন্ত্রণ জানাচ্ছি। আপনার উপস্থিতি আমাদের এই মিলনমেলাকে আরও মহিমান্বিত ও স্মরণীয় করে তুলবে।
-                </div>
-
-                <table class="footer-identity-table">
-                  <tr>
-                    <td style="text-align: left;">
-                      <div style="color:#0f172a; font-weight:700; font-size:13px; margin-bottom: 4px;">রেজিস্ট্রেশন ফি: ১০০০  পরিশোধিত</div>
-                      
-                      <!-- Table Structure for Zero-Blank Seal Badge -->
-                      <table class="verified-seal-tag">
-                        <tr>
-                          <td style="padding-right:6px;">
-                            <div style="width:16px; height:16px; background:#16a34a; color:#fff; border-radius:50%; text-align:center; font-size:10px; line-height:16px; font-weight:900;">✔</div>
-                          </td>
-                          <td style="color:#15803d; font-weight:800; font-size:12.5px; white-space:nowrap;">
-                            অনুমোদিত ও নিবন্ধিত প্রতিনিধি
-                          </td>
-                        </tr>
-                      </table>
-                    </td>
-                    <td style="text-align: right;">
-                      <div style="font-size:14px; font-weight:800; color:#0f172a;">আহ্বায়ক ও মাদ্রাসা কর্তৃপক্ষ</div>
-                      <div style="font-size:12.5px; color:#475569;">সুবর্ণজয়ন্তী উদযাপন পরিষদ</div>
-                      <div style="font-size: 11px; color: #64748b; margin-top: 2px; font-style: italic;">
-                        (এটি সিস্টেম জেনারেটেড ডিজিটাল কপি, কোনো স্বাক্ষরের প্রয়োজন নেই)
-                      </div>
-                    </td>
-                  </tr>
-                </table>
-
-                <div style="border-top: 1px dotted #cbd5e1; margin-top: 15px; padding-top: 8px; display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: #64748b;">
-                  <div>কারিগরি তত্ত্বাবধানে: <strong style="color: #1e3a8a;">🛡️ RS BD SOFT</strong></div>
-                  <div style="font-style: italic; font-size: 10px; color: #94a3b8;">IT & Software Oversight Cell</div>
-                </div>
-              </div>
-            </div>
-          `;
-
-          // Generate Canvas offscreen and open Image Modal Popup
-          const cardTarget = document.getElementById('sandboxCardElement');
-          html2canvas(cardTarget, {
-            scale: 2,
-            useCORS: true,
-            allowTaint: true,
-            width: 800,
-            backgroundColor: '#fffdf7'
-          }).then(canvas => {
-            sandbox.style.visibility = 'hidden';
-            resultBox.innerHTML = '';
-
-            const imgData = canvas.toDataURL('image/jpeg', 0.95);
-            
-            // Set image and download link in Modal Popup
-            document.getElementById('popupCardImg').src = imgData;
-            const downloadBtn = document.getElementById('btnDownloadFromPopup');
-            downloadBtn.href = imgData;
-            downloadBtn.download = `Amontron_Patra_${student.name.replace(/\s+/g, '_')}.jpg`;
-
-            // Open Modal
-            document.getElementById('imageModalPopup').style.display = 'flex';
-          }).catch(err => {
-            sandbox.style.visibility = 'hidden';
-            resultBox.innerHTML = '<div style="color:#dc2626; text-align:center;">কার্ড তৈরিতে সমস্যা হয়েছে। আবার চেষ্টা করুন।</div>';
-          });
+          sandbox.style.visibility = 'hidden';
+          resultBox.innerHTML = '';
+          document.getElementById('imageModalPopup').style.display = 'flex';
 
         })
         .catch(err => {
@@ -1172,7 +1271,8 @@
         payMethod: payMethod,
         trxId: document.getElementById('trxId').value.trim().toUpperCase(),
         payProofData: base64PayProof,
-        payProofType: document.getElementById('payProof').files[0] ? document.getElementById('payProof').files[0].type : ''
+        payProofType: document.getElementById('payProof').files[0] ? document.getElementById('payProof').files[0].type : '',
+        guests: getExtraGuestNames()
       };
 
       fetch(SCRIPT_URL, {
@@ -1182,12 +1282,13 @@
       .then(res => res.json())
       .then(data => {
         btnSub.disabled = false;
-        btnSub.innerText = '১০০০  টাকা ফি সহ নিবন্ধন সম্পন্ন করুন';
+        btnSub.innerText = `${formatBnAmount(getTotalFee())} টাকা ফি সহ নিবন্ধন সম্পন্ন করুন`;
 
         if (data.status === 'success') {
           statusMsg.className = 'status-msg success';
           statusMsg.innerText = '🎉 ' + data.message;
           document.getElementById('regForm').reset();
+          document.getElementById('extraGuests').innerHTML = '';
           document.getElementById('previewContainer').innerHTML = 'ছবি নেই';
           document.getElementById('payProofPreview').innerHTML = 'স্লিপ নেই';
           trxStatusMsg.style.display = 'none';
@@ -1195,7 +1296,7 @@
           isTrxValid = false;
           base64Photo = '';
           base64PayProof = '';
-          updatePaymentMethod('বিকাশ (bKash)');
+          updateFeeSummary();
         } else {
           statusMsg.className = 'status-msg error';
           statusMsg.innerText = 'ত্রুটি: ' + data.message;
@@ -1203,11 +1304,13 @@
       })
       .catch(err => {
         btnSub.disabled = false;
-        btnSub.innerText = '১০০০  টাকা ফি সহ নিবন্ধন সম্পন্ন করুন';
+        btnSub.innerText = `${formatBnAmount(getTotalFee())} টাকা ফি সহ নিবন্ধন সম্পন্ন করুন`;
         statusMsg.className = 'status-msg error';
         statusMsg.innerText = 'সার্ভারে সংযোগ পেতে সমস্যা হয়েছে। আবার চেষ্টা করুন।';
       });
     });
+
+    updateFeeSummary();
   </script>
 </body>
 </html>

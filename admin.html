@@ -6,6 +6,7 @@
   <title>এডমিন প্যানেল - সুবর্ণজয়ন্তী উৎসব</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
     body { background: #f1f5f9; color: #0f172a; padding: 20px 15px; }
@@ -317,7 +318,12 @@
     <div class="modal-box" style="max-width: 480px;" onclick="event.stopPropagation()">
       <button class="modal-close" onclick="closeScannerModal()">✕</button>
       <h3 style="color:#1e3a8a; margin-bottom:4px;">📷 গেট পাস QR কোড স্ক্যানার</h3>
-      <p style="font-size:12px; color:#64748b;">ক্যামেরার সামনে আমন্ত্রণপত্রের QR কোডটি ধরুন</p>
+      <p style="font-size:12px; color:#64748b; margin-bottom:10px;">খাবারের সময় নির্বাচন করে প্রত্যেক ব্যক্তির আলাদা QR স্ক্যান করুন</p>
+      <select id="mealTypeSelect" style="width:100%; padding:9px; border:1px solid #cbd5e1; border-radius:6px; margin-bottom:10px;">
+        <option value="breakfast">সকালের নাশতা</option>
+        <option value="lunch">দুপুরের খাবার</option>
+        <option value="afternoonSnack">বিকেলের নাশতা</option>
+      </select>
       <div id="reader"></div>
       <div id="scanResultCard"></div>
     </div>
@@ -340,6 +346,8 @@
         <div><strong>পেশা:</strong> <span id="mProfession"></span></div>
         <div><strong>পেমেন্ট মাধ্যম:</strong> <span id="mPayMethod"></span></div>
         <div><strong>TrxID:</strong> <span id="mTrx" style="font-family:monospace; font-weight:700;"></span></div>
+        <div><strong>অতিরিক্ত অতিথি:</strong> <span id="mGuests"></span></div>
+        <div><strong>মোট ফি:</strong> <span id="mTotalFee"></span></div>
         <div><strong>বর্তমান ঠিকানা:</strong> <span id="mAddress"></span></div>
       </div>
       <div style="margin-top: 10px;">
@@ -356,9 +364,6 @@
     <div class="modal-box" style="max-width: 650px;" onclick="event.stopPropagation()">
       <button class="modal-close" onclick="closeCardModal()">✕</button>
       <div id="adminCardRenderArea"></div>
-      <div style="margin-top: 15px; display: flex; gap: 10px;">
-        <button id="btnAdminDownloadJpg" onclick="downloadAdminCardJpg()" style="flex:1; padding:12px; background:#16a34a; color:#fff; border:none; border-radius:8px; font-weight:700; cursor:pointer;">📥 কার্ডটি JPG হিসেবে ডাউনলোড করুন</button>
-      </div>
     </div>
   </div>
 
@@ -444,13 +449,13 @@
 
   <script>
     const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxhGJXqi5sqTO-WrAO5oGgiQxFfRKJ7lOA7M7XUS3LqLTnCgOjMqoDInP2TsvXU5l3hOw/exec';
-    const ADMIN_PASSWORD = 'R@bby2026';
     const REG_FEE = 1000;
+    const EXTRA_GUEST_FEE = 400;
 
     let allStudents = [];
+    let adminAuthToken = sessionStorage.getItem('adminAuthToken') || '';
     let currentStatusFilter = 'ALL';
     let selectedPassingYear = '';
-    let currentModalStudent = null;
     let html5QrScanner = null;
 
     const enToBnMap = {'0':'০','1':'১','2':'২','3':'৩','4':'৪','5':'৫','6':'৬','7':'৭','8':'৮','9':'৯'};
@@ -458,6 +463,11 @@
 
     function toBnNum(num) {
       return (num || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',').replace(/[0-9]/g, w => enToBnMap[w] || w);
+    }
+    function escapeHtml(value) {
+      return (value || '').toString().replace(/[&<>"']/g, char => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      })[char]);
     }
     function toEnStr(str) {
       return (str || '').toString().replace(/[০-৯]/g, w => bnToEnMap[w] || w);
@@ -483,25 +493,40 @@
     });
 
     window.onload = function() {
-      if (sessionStorage.getItem('isAdminLoggedIn') === 'true') {
+      if (adminAuthToken) {
         document.getElementById('loginModal').style.display = 'none';
         loadRegistrations();
       }
     };
 
-    function checkLogin() {
-      const p = document.getElementById('adminPass').value;
-      if (p === ADMIN_PASSWORD) {
-        sessionStorage.setItem('isAdminLoggedIn', 'true');
+    async function checkLogin() {
+      const errorBox = document.getElementById('loginErr');
+      errorBox.innerText = '';
+      try {
+        const response = await fetch(SCRIPT_URL, {
+          method: 'POST',
+          body: JSON.stringify({
+            action: 'adminLogin',
+            password: document.getElementById('adminPass').value
+          })
+        });
+        const data = await response.json();
+        if (data.status !== 'success' || !data.authToken) {
+          throw new Error(data.message || 'লগইন করা যায়নি।');
+        }
+
+        adminAuthToken = data.authToken;
+        sessionStorage.setItem('adminAuthToken', adminAuthToken);
         document.getElementById('loginModal').style.display = 'none';
         loadRegistrations();
-      } else {
-        document.getElementById('loginErr').innerText = 'ভুল পাসওয়ার্ড!';
+      } catch (error) {
+        errorBox.innerText = error.message || 'সার্ভারের সঙ্গে যোগাযোগ করা যায়নি।';
       }
     }
 
     function logoutAdmin() {
-      sessionStorage.removeItem('isAdminLoggedIn');
+      sessionStorage.removeItem('adminAuthToken');
+      adminAuthToken = '';
       location.reload();
     }
 
@@ -515,17 +540,31 @@
       }
 
       try {
-        const cacheBusterUrl = SCRIPT_URL + (SCRIPT_URL.includes('?') ? '&' : '?') + 'nocache=' + Date.now();
-        const res = await fetch(cacheBusterUrl);
+        const res = await fetch(SCRIPT_URL, {
+          method: 'POST',
+          body: JSON.stringify({
+            action: 'loadRegistrations',
+            authToken: adminAuthToken,
+            nocache: true
+          })
+        });
         if (!res.ok) throw new Error("HTTP Status " + res.status);
         const data = await res.json();
+        if (!Array.isArray(data)) {
+          throw new Error(data.error || 'ডাটা লোড করা যায়নি।');
+        }
 
-        allStudents = Array.isArray(data) ? data : [];
+        allStudents = data;
         updateSummary();
         renderYearBadges();
         filterData();
       } catch (err) {
         console.error("Fetch Error:", err);
+        if (err.message.includes('অ্যাডমিন লগইন')) {
+          sessionStorage.removeItem('adminAuthToken');
+          adminAuthToken = '';
+          document.getElementById('loginModal').style.display = 'flex';
+        }
         if (tbody) {
           tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:#dc2626; padding:30px;">
             তথ্য লোড করতে সমস্যা হয়েছে! (${err.message})<br>
@@ -541,27 +580,32 @@
     }
 
     function updateSummary() {
-      const rec = allStudents.filter(s => (s.status || '') === 'Received').length;
-      const pen = allStudents.filter(s => (s.status || 'Pending') === 'Pending').length;
-      const rej = allStudents.filter(s => (s.status || '') === 'Rejected').length;
+      const received = allStudents.filter(s => (s.status || '') === 'Received');
+      const pending = allStudents.filter(s => (s.status || 'Pending') === 'Pending');
+      const rejected = allStudents.filter(s => (s.status || '') === 'Rejected');
       const tot = allStudents.length;
 
-      document.getElementById('sumReceived').innerText = toBnNum(rec * REG_FEE);
-      document.getElementById('countReceived').innerText = rec;
+      const feeTotal = students => students.reduce((sum, student) => {
+        const fee = Number(student.totalFee);
+        return sum + (Number.isFinite(fee) && fee > 0 ? fee : REG_FEE + (Number(student.guestCount) || 0) * EXTRA_GUEST_FEE);
+      }, 0);
 
-      document.getElementById('sumPending').innerText = toBnNum(pen * REG_FEE);
-      document.getElementById('countPending').innerText = pen;
+      document.getElementById('sumReceived').innerText = toBnNum(feeTotal(received));
+      document.getElementById('countReceived').innerText = received.length;
 
-      document.getElementById('sumRejected').innerText = toBnNum(rej * REG_FEE);
-      document.getElementById('countRejected').innerText = rej;
+      document.getElementById('sumPending').innerText = toBnNum(feeTotal(pending));
+      document.getElementById('countPending').innerText = pending.length;
+
+      document.getElementById('sumRejected').innerText = toBnNum(feeTotal(rejected));
+      document.getElementById('countRejected').innerText = rejected.length;
 
       document.getElementById('countTotal').innerText = tot;
-      document.getElementById('sumTotal').innerText = toBnNum((rec + pen) * REG_FEE);
+      document.getElementById('sumTotal').innerText = toBnNum(feeTotal(received) + feeTotal(pending));
 
       document.getElementById('tabCountAll').innerText = tot;
-      document.getElementById('tabCountPending').innerText = pen;
-      document.getElementById('tabCountReceived').innerText = rec;
-      document.getElementById('tabCountRejected').innerText = rej;
+      document.getElementById('tabCountPending').innerText = pending.length;
+      document.getElementById('tabCountReceived').innerText = received.length;
+      document.getElementById('tabCountRejected').innerText = rejected.length;
     }
 
     function renderYearBadges() {
@@ -669,7 +713,7 @@
 
         const waMsg = encodeURIComponent(
           `আসসালামু আলাইকুম ${s.name} ভাই,\n` +
-          `স্বস্তিপুর ইসলামিয়া দাখিল মাদ্রাসার সুবর্ণজয়ন্তী উৎসবের জন্য আপনার রেজিস্ট্রেশন ফি ১০০০/- টাকা সফলভাবে অনুমোদিত হয়েছে (Received)।\n\n` +
+          `স্বস্তিপুর ইসলামিয়া দাখিল মাদ্রাসার সুবর্ণজয়ন্তী উৎসবের জন্য আপনার ${toBnNum(Number(s.totalFee) || REG_FEE)} টাকা নিবন্ধন ফি সফলভাবে অনুমোদিত হয়েছে (Received)।\n\n` +
           `লিংক থেকে আপনার অফিসিয়াল ডিজিটাল আমন্ত্রণপত্রটি (JPG) ডাউনলোড করে নিন:\n` +
           `https://registration.mykushtia.com/\n\n` +
           `ধন্যবাদান্তে,\nসুবর্ণজয়ন্তী পরিষদ`
@@ -694,7 +738,8 @@
             <span style="font-family:monospace; font-weight:700;">${cleanPhone}</span>
           </td>
           <td>
-            <div><strong>${s.payMethod || 'পেমেন্ট'}</strong> (১০০০/=)</div>
+            <div><strong>${s.payMethod || 'পেমেন্ট'}</strong></div>
+            <div style="font-size:11.5px; color:#64748b;">মোট: ${toBnNum(Number(s.totalFee) || REG_FEE)} টাকা · অতিথি: ${toBnNum(Number(s.guestCount) || 0)} জন</div>
           </td>
           <td>
             <span style="font-family:monospace; font-size:12px; color:#334155;">${s.trxId || 'N/A'}</span>
@@ -737,7 +782,8 @@
           action: 'updateStatus',
           phone: phone,
           name: name,
-          newStatus: newStatus
+          newStatus: newStatus,
+          authToken: adminAuthToken
         })
       })
       .then(r => r.json())
@@ -775,6 +821,8 @@
       document.getElementById('mProfession').innerText = s.profession || '-';
       document.getElementById('mPayMethod').innerText = s.payMethod || '-';
       document.getElementById('mTrx').innerText = s.trxId || 'N/A';
+      document.getElementById('mGuests').innerText = Array.isArray(s.guests) && s.guests.length ? s.guests.map(guest => guest.name).join(', ') : 'নেই';
+      document.getElementById('mTotalFee').innerText = toBnNum(Number(s.totalFee) || REG_FEE) + ' টাকা';
       document.getElementById('mAddress').innerText = s.address || '-';
 
       const slipImg = document.getElementById('mSlip');
@@ -812,71 +860,157 @@
         });
     }
 
+    let currentScanAttendee = null;
+    document.getElementById('mealTypeSelect').addEventListener('change', function () {
+      if (currentScanAttendee) renderMealScanResult(currentScanAttendee);
+    });
+
     function onScanSuccess(decodedText) {
       if (html5QrScanner) {
         html5QrScanner.pause(true);
       }
 
-      const resultCard = document.getElementById('scanResultCard');
-      resultCard.style.display = 'block';
-
-      let cleanPhone = '';
-      if (decodedText.includes('SIDM-VERIFIED-')) {
-        cleanPhone = decodedText.split('SIDM-VERIFIED-')[1].trim();
-      } else {
-        cleanPhone = decodedText.trim();
-      }
-
-      const student = allStudents.find(s => {
-        let p = (s.phone || '').toString().trim().replace(/^'+/, '');
-        if (p.length === 10 && p.startsWith('1')) p = '0' + p;
-        return p === cleanPhone;
-      });
-
-      if (!student) {
-        resultCard.innerHTML = `
-          <div style="background:#fee2e2; border:1px solid #f87171; color:#b91c1c; padding:12px; border-radius:6px; text-align:center;">
-            <strong>❌ অবৈধ প্রবেশপত্র!</strong><br>
-            <span style="font-size:12px;">ডাটাবেজে এই নম্বরের (${cleanPhone}) কোনো বৈধ নিবন্ধন পাওয়া যায়নি।</span>
-            <div style="margin-top:10px;">
-              <button onclick="resumeScanning()" style="padding:6px 14px; background:#ef4444; color:#fff; border:none; border-radius:4px; font-size:12px; cursor:pointer;">পুনরায় স্ক্যান করুন</button>
-            </div>
-          </div>
-        `;
+      const ticketPrefix = 'SIDM-TICKET-';
+      if (!decodedText.startsWith(ticketPrefix)) {
+        currentScanAttendee = null;
+        renderScanMessage('❌ অবৈধ QR কোড। আমন্ত্রণপত্রের QR স্ক্যান করুন।', true);
         return;
       }
 
-      const st = student.status || 'Pending';
-      let statusHtml = '';
-      if (st === 'Received') {
-        statusHtml = `<span style="background:#dcfce7; color:#15803d; border:1px solid #86efac; padding:3px 10px; border-radius:15px; font-weight:800; font-size:12px;">✅ অনুমোদিত ও বৈধ (Received)</span>`;
-      } else if (st === 'Pending') {
-        statusHtml = `<span style="background:#fef3c7; color:#b45309; border:1px solid #fde68a; padding:3px 10px; border-radius:15px; font-weight:800; font-size:12px;">⏳ ফি যাচাই বাকি (Pending)</span>`;
-      } else {
-        statusHtml = `<span style="background:#fee2e2; color:#b91c1c; border:1px solid #fecaca; padding:3px 10px; border-radius:15px; font-weight:800; font-size:12px;">❌ বাতিলকৃত (Rejected)</span>`;
+      const ticketToken = decodedText.slice(ticketPrefix.length).trim();
+      currentScanAttendee = null;
+      for (const student of allStudents) {
+        if (student.ticketToken === ticketToken) {
+          currentScanAttendee = {
+            student: student,
+            attendee: {
+              name: student.name,
+              type: 'নিবন্ধনকারী',
+              ticketToken: student.ticketToken,
+              mealReceipts: student.mealReceipts || {}
+            }
+          };
+          break;
+        }
+
+        const guest = (Array.isArray(student.guests) ? student.guests : [])
+          .find(item => item.ticketToken === ticketToken);
+        if (guest) {
+          currentScanAttendee = {
+            student: student,
+            attendee: guest
+          };
+          break;
+        }
       }
 
+      if (!currentScanAttendee) {
+        renderScanMessage('❌ এই QR টিকিটটি ডাটাবেজে পাওয়া যায়নি।', true);
+        return;
+      }
+
+      renderMealScanResult(currentScanAttendee);
+    }
+
+    function renderScanMessage(message, isError) {
+      const resultCard = document.getElementById('scanResultCard');
+      resultCard.style.display = 'block';
       resultCard.innerHTML = `
-        <div style="border-left: 4px solid #16a34a; padding-left: 10px;">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-            <strong style="font-size:16px; color:#0f172a;">${student.name}</strong>
-            ${statusHtml}
-          </div>
-          <div style="font-size:13px; color:#334155; line-height:1.6;">
-            <div><strong>পিতার নাম:</strong> ${student.fatherName || '-'}</div>
-            <div><strong>পাসের সন:</strong> ${student.passingYear || '-'} (ব্যাচ: ${student.batch || '-'})</div>
-            <div><strong>মোবাইল:</strong> ${cleanPhone}</div>
-            <div><strong>পেমেন্ট TrxID:</strong> <span style="font-family:monospace; background:#e2e8f0; padding:1px 5px; border-radius:3px;">${student.trxId || 'N/A'}</span></div>
-          </div>
-          <div style="margin-top:12px; display:flex; gap:8px;">
-            <button onclick="resumeScanning()" style="flex:1; padding:8px; background:#2563eb; color:#fff; border:none; border-radius:6px; font-weight:700; cursor:pointer;">পরবর্তী স্ক্যান করুন</button>
-          </div>
+        <div style="background:${isError ? '#fee2e2' : '#eff6ff'}; color:${isError ? '#b91c1c' : '#1e40af'}; padding:12px; border-radius:6px; text-align:center; font-weight:700;">
+          ${escapeHtml(message)}
+          <button onclick="resumeScanning()" style="display:block; width:100%; margin-top:10px; padding:8px; background:#2563eb; color:#fff; border:0; border-radius:5px; font-weight:700; cursor:pointer;">পুনরায় স্ক্যান করুন</button>
         </div>
       `;
     }
 
+    function renderMealScanResult(scan, notice) {
+      const resultCard = document.getElementById('scanResultCard');
+      const student = scan.student;
+      const attendee = scan.attendee;
+      const meal = document.getElementById('mealTypeSelect').value;
+      const mealLabels = {
+        breakfast: 'সকালের নাশতা',
+        lunch: 'দুপুরের খাবার',
+        afternoonSnack: 'বিকেলের নাশতা'
+      };
+      const status = student.status || 'Pending';
+      const receipts = attendee.mealReceipts || {};
+      const isReceived = status === 'Received';
+      const mealAlreadyReceived = Boolean(receipts[meal]);
+
+      resultCard.style.display = 'block';
+      resultCard.innerHTML = `
+        <div style="border-left:4px solid ${isReceived ? '#16a34a' : '#dc2626'}; padding:10px 12px; background:#fff; border-radius:6px;">
+          <div style="display:flex; justify-content:space-between; gap:8px; align-items:center; margin-bottom:8px;">
+            <strong style="font-size:16px; color:#0f172a;">${escapeHtml(attendee.name)}</strong>
+            <span style="font-size:11px; font-weight:800; color:${isReceived ? '#15803d' : '#b91c1c'};">
+              ${isReceived ? '✅ পেমেন্ট অনুমোদিত' : '⛔ পেমেন্ট অনুমোদিত নয়'}
+            </span>
+          </div>
+          <div style="font-size:13px; color:#334155; line-height:1.6;">
+            <div><strong>টিকিটের ধরন:</strong> ${escapeHtml(attendee.type)}</div>
+            ${attendee.type === 'অতিরিক্ত অতিথি' ? `<div><strong>নিবন্ধনকারীর নাম:</strong> ${escapeHtml(student.name)}</div>` : ''}
+            <div><strong>মোবাইল:</strong> ${escapeHtml(student.phone)}</div>
+            <div><strong>রেজিস্ট্রেশনের মোট ফি:</strong> ${toBnNum(Number(student.totalFee) || REG_FEE)} টাকা</div>
+          </div>
+          <div style="margin-top:10px; padding:9px; background:#f8fafc; border-radius:5px; font-size:12px; line-height:1.7;">
+            <strong>খাবার গ্রহণের হিসাব:</strong><br>
+            সকালের নাশতা: ${receipts.breakfast ? '✅ ' + escapeHtml(receipts.breakfast) : '⏳ বাকি'}<br>
+            দুপুরের খাবার: ${receipts.lunch ? '✅ ' + escapeHtml(receipts.lunch) : '⏳ বাকি'}<br>
+            বিকেলের নাশতা: ${receipts.afternoonSnack ? '✅ ' + escapeHtml(receipts.afternoonSnack) : '⏳ বাকি'}
+          </div>
+          ${notice ? `<div style="margin-top:8px; color:#1e40af; font-size:12px; font-weight:700;">${escapeHtml(notice)}</div>` : ''}
+          ${!isReceived ? '<div style="margin-top:10px; color:#b91c1c; font-size:12px; font-weight:700;">পেমেন্ট Received না হওয়ায় খাবার চিহ্নিত করা যাবে না।</div>' : ''}
+          ${isReceived && mealAlreadyReceived ? `<div style="margin-top:10px; color:#b91c1c; font-size:12px; font-weight:700;">${mealLabels[meal]} এই ব্যক্তির জন্য আগেই নথিভুক্ত হয়েছে।</div>` : ''}
+          ${isReceived && !mealAlreadyReceived ? `<button id="markMealBtn" onclick="markMealReceived()" style="width:100%; margin-top:10px; padding:9px; background:#16a34a; color:#fff; border:0; border-radius:6px; font-weight:800; cursor:pointer;">${mealLabels[meal]} গ্রহণ করেছে — এই ব্যক্তির জন্য চিহ্নিত করুন</button>` : ''}
+          <button onclick="resumeScanning()" style="width:100%; margin-top:8px; padding:8px; background:#2563eb; color:#fff; border:0; border-radius:6px; font-weight:700; cursor:pointer;">পরবর্তী QR স্ক্যান করুন</button>
+        </div>
+      `;
+    }
+
+    async function markMealReceived() {
+      const scan = currentScanAttendee;
+      if (!scan || !scan.attendee.ticketToken) return;
+
+      const meal = document.getElementById('mealTypeSelect').value;
+      const button = document.getElementById('markMealBtn');
+      if (button) {
+        button.disabled = true;
+        button.innerText = 'সংরক্ষণ হচ্ছে...';
+      }
+
+      try {
+        const response = await fetch(SCRIPT_URL, {
+          method: 'POST',
+          body: JSON.stringify({
+            action: 'markMealReceived',
+            ticketToken: scan.attendee.ticketToken,
+            meal: meal,
+            authToken: adminAuthToken
+          })
+        });
+        const data = await response.json();
+
+        if (data.status === 'success' || data.status === 'already_received') {
+          scan.attendee.mealReceipts = data.mealReceipts || scan.attendee.mealReceipts || {};
+          renderMealScanResult(scan, data.message);
+        } else {
+          if ((data.message || '').includes('অ্যাডমিন লগইন')) {
+            sessionStorage.removeItem('adminAuthToken');
+            adminAuthToken = '';
+            document.getElementById('loginModal').style.display = 'flex';
+          }
+          renderMealScanResult(scan, data.message || 'খাবার গ্রহণের তথ্য সংরক্ষণ করা যায়নি।');
+        }
+      } catch (error) {
+        renderMealScanResult(scan, 'সার্ভারের সঙ্গে যোগাযোগ করা যায়নি। আবার চেষ্টা করুন।');
+        console.error('Meal receipt update failed:', error);
+      }
+    }
+
     function resumeScanning() {
       document.getElementById('scanResultCard').style.display = 'none';
+      currentScanAttendee = null;
       if (html5QrScanner) {
         html5QrScanner.resume();
       }
@@ -898,23 +1032,34 @@
     async function openInvitationCardModal(idx) {
       const s = allStudents[idx];
       if (!s) return;
-      currentModalStudent = s;
+      const guests = Array.isArray(s.guests) ? s.guests : [];
 
       const cardArea = document.getElementById('adminCardRenderArea');
       cardArea.innerHTML = '<div style="text-align:center; padding:30px; color:#2563eb; font-weight:700;">আমন্ত্রণপত্র প্রস্তুত হচ্ছে...</div>';
       document.getElementById('cardModal').style.display = 'flex';
+
+      if (!s.ticketToken) {
+        cardArea.innerHTML = '<div style="text-align:center; padding:30px; color:#dc2626;">এই নিবন্ধনের QR টিকিট পাওয়া যায়নি। রিফ্রেশ করে আবার চেষ্টা করুন।</div>';
+        return;
+      }
 
       let photoId = '';
       if (s.photoLink && s.photoLink.includes('/d/')) {
         photoId = s.photoLink.split('/d/')[1].split('/')[0];
       }
       const rawImgUrl = photoId ? `https://lh3.googleusercontent.com/d/${photoId}` : 'https://via.placeholder.com/95x115?text=Photo';
-      const qrCodeUrl = `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=SIDM-VERIFIED-${s.phone}`;
-
-      const [base64Photo, base64Qr] = await Promise.all([
-        toDataURL(rawImgUrl),
-        toDataURL(qrCodeUrl)
-      ]);
+      const qrPayload = `SIDM-TICKET-${s.ticketToken}`;
+      const base64Photo = await toDataURL(rawImgUrl);
+      const qrGenerator = document.createElement('div');
+      new QRCode(qrGenerator, {
+        text: qrPayload,
+        width: 75,
+        height: 75,
+        correctLevel: QRCode.CorrectLevel.M
+      });
+      const qrCanvas = qrGenerator.querySelector('canvas');
+      if (!qrCanvas) throw new Error('QR কোড তৈরি করা যায়নি।');
+      const base64Qr = qrCanvas.toDataURL();
 
       cardArea.innerHTML = `
         <div class="admin-invitation-card" id="adminPrintableCard">
@@ -934,7 +1079,7 @@
             <div class="admin-inv-body">
               <img class="admin-inv-photo" src="${base64Photo}" alt="Photo">
               <div style="flex:1;">
-                <div style="font-size:13px; color:#64748b; font-style:italic;">সম্মানিত প্রাক্তন শিক্ষার্থী,</div>
+                <div style="font-size:13px; color:#64748b; font-style:italic;">নিবন্ধনকারী</div>
                 <div style="font-size:20px; font-weight:900; color:#0f172a;">${s.name || 'নাম নেই'}</div>
                 <div style="font-size:12.5px; color:#334155; line-height:1.6; margin-top:4px;">
                   <div><strong>পিতার নাম:</strong> ${s.fatherName || '-'}</div>
@@ -942,6 +1087,7 @@
                   <div><strong>বর্তমান পেশা:</strong> ${s.profession || '-'}</div>
                   <div><strong>মোবাইল নম্বর:</strong> ${s.phone || '-'}</div>
                 </div>
+                <div style="font-size:11.5px; color:#334155; margin-top:5px;"><strong>অতিরিক্ত অতিথি:</strong> ${guests.length ? guests.map(guest => escapeHtml(guest.name)).join(', ') : 'নেই'}</div>
               </div>
               <div style="text-align:center;">
                 <img src="${base64Qr}" alt="QR" style="width:75px; height:75px; border:1px solid #e2e8f0; padding:2px; background:#fff; border-radius:6px;">
@@ -955,7 +1101,7 @@
 
             <div class="admin-inv-footer">
               <div>
-                <div style="font-size:11px; font-weight:700;">রেজিস্ট্রেশন ফি: ১০০০/= পরিশোধিত</div>
+                <div style="font-size:11px; font-weight:700;">মোট নিবন্ধন ফি: ${toBnNum(Number(s.totalFee) || REG_FEE)} টাকা</div>
                 <div style="display:inline-flex; align-items:center; gap:5px; background:#dcfce7; border:1px solid #86efac; padding:3px 8px; border-radius:5px; margin-top:3px;">
                   <span style="width:14px; height:14px; background:#16a34a; color:#fff; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; font-size:9px;">✔</span>
                   <span style="color:#15803d; font-weight:800; font-size:11px;">অনুমোদিত ও নিবন্ধিত প্রতিনিধি</span>
@@ -981,34 +1127,6 @@
       document.getElementById('cardModal').style.display = 'none';
     }
 
-    function downloadAdminCardJpg() {
-      const cardEl = document.getElementById('adminPrintableCard');
-      const btn = document.getElementById('btnAdminDownloadJpg');
-      btn.innerText = 'ডাউনলোড হচ্ছে...';
-      btn.disabled = true;
-
-      html2canvas(cardEl, {
-        scale: 2,
-        useCORS: true,
-        allowTaint: true,
-        backgroundColor: '#fffdf7'
-      }).then(canvas => {
-        btn.innerText = '📥 কার্ডটি JPG হিসেবে ডাউনলোড করুন';
-        btn.disabled = false;
-
-        const link = document.createElement('a');
-        const studentName = currentModalStudent ? currentModalStudent.name : 'Student';
-        link.download = `Amontron_Patra_${studentName.replace(/\s+/g, '_')}.jpg`;
-        link.href = canvas.toDataURL('image/jpeg', 0.95);
-        link.click();
-      }).catch(err => {
-        btn.innerText = '📥 কার্ডটি JPG হিসেবে ডাউনলোড করুন';
-        btn.disabled = false;
-        alert('কার্ড তৈরিতে সমস্যা হয়েছে!');
-        console.error(err);
-      });
-    }
-
     function exportToCSV() {
       if (!allStudents || allStudents.length === 0) {
         alert("ডাউনলোড করার মতো কোনো ডাটা নেই!");
@@ -1016,7 +1134,7 @@
       }
 
       let csv = '\uFEFF';
-      csv += 'তারিখ,নাম,পিতার নাম,মাতার নাম,ব্যাচ,পাসের সন,পেশা,ঠিকানা,মোবাইল,পেমেন্ট মাধ্যম,TrxID,স্ট্যাটাস,পেমেন্ট স্লিপ,ছবির লিঙ্ক\n';
+      csv += 'তারিখ,নাম,পিতার নাম,মাতার নাম,ব্যাচ,পাসের সন,পেশা,ঠিকানা,মোবাইল,পেমেন্ট মাধ্যম,TrxID,স্ট্যাটাস,পেমেন্ট স্লিপ,ছবির লিঙ্ক,অতিরিক্ত অতিথি,অতিথি সংখ্যা,মোট ফি,সকালের নাশতা গ্রহণ,দুপুরের খাবার গ্রহণ,বিকেলের নাশতা গ্রহণ\n';
 
       allStudents.forEach(s => {
         let cleanPhone = (s.phone || '').toString().trim().replace(/^'+/, '');
@@ -1036,7 +1154,13 @@
           `"${(s.trxId || '').replace(/"/g, '""')}"`,
           `"${(s.status || 'Pending')}"`,
           `"${(s.payProofLink || '')}"`,
-          `"${(s.photoLink || '')}"`
+          `"${(s.photoLink || '')}"`,
+          `"${(Array.isArray(s.guests) ? s.guests.map(guest => guest.name).join('; ') : '').replace(/"/g, '""')}"`,
+          `"${Number(s.guestCount) || 0}"`,
+          `"${Number(s.totalFee) || REG_FEE}"`,
+          `"${((s.mealReceipts || {}).breakfast || '').toString().replace(/"/g, '""')}"`,
+          `"${((s.mealReceipts || {}).lunch || '').toString().replace(/"/g, '""')}"`,
+          `"${((s.mealReceipts || {}).afternoonSnack || '').toString().replace(/"/g, '""')}"`
         ];
         csv += row.join(',') + '\n';
       });
