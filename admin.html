@@ -139,6 +139,7 @@
       color: #fff;
     }
     .btn-excel { background: #059669; }
+    .btn-token { background: #7c3aed; }
     .btn-refresh { background: #2563eb; }
     .btn-refresh:disabled { opacity: 0.6; cursor: not-allowed; }
     .btn-logout { background: #ef4444; }
@@ -355,6 +356,7 @@
     </div>
     <div style="display:flex; gap:8px;">
       <button class="btn-tool btn-excel" onclick="exportToCSV()">📥 এক্সেল</button>
+      <button class="btn-tool btn-token" onclick="window.open('token.html', '_blank', 'noopener')">🎟️ টোকেন</button>
       <button class="btn-tool btn-refresh" id="refreshBtn" onclick="loadRegistrations()">🔄 রিফ্রেশ</button>
       <button class="btn-tool btn-logout" onclick="logoutAdmin()">🚪 প্রস্থান</button>
     </div>

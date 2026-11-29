@@ -382,8 +382,25 @@
       border: 1.5px solid #86efac;
       border-radius: 6px;
       padding: 4px 10px;
-      display: inline-table;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
       margin-top: 5px;
+      white-space: nowrap;
+    }
+    .verified-seal-icon {
+      width: 16px;
+      height: 16px;
+      flex: 0 0 16px;
+      background: #16a34a;
+      color: #fff;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      line-height: 1;
+      font-weight: 900;
     }
 
     .info-grid {
@@ -446,6 +463,7 @@
 
     .form-group { margin-bottom: 18px; }
     label { display: block; font-weight: 600; margin-bottom: 6px; color: #334155; font-size: 14px; }
+    .address-field { margin-top: 12px; }
     .required { color: #dc2626; }
     input[type="text"], input[type="tel"], select, textarea {
       width: 100%; padding: 12px 14px; border: 1.5px solid #cbd5e1; border-radius: 8px; font-size: 14.5px; outline: none; transition: 0.2s; background: #fff;
@@ -737,9 +755,34 @@
         </div>
 
         <div class="form-group">
-          <label>বর্তমান ঠিকানা (বাংলায়) <span class="required">*</span></label>
-          <textarea id="address" class="bn-only" placeholder="গ্রাম/বাসা, পোস্ট অফিস, থানা, জেলা (বাংলায় লিখুন)" required></textarea>
-          <div class="warn-msg">শুধুমাত্র বাংলা অক্ষর লিখুন!</div>
+          <label>বর্তমান ঠিকানা <span class="required">*</span></label>
+          <div class="address-field">
+            <label for="addressVillage">গ্রাম / মহল্লা / বাড়ি / রাস্তা</label>
+            <input type="text" id="addressVillage" class="bn-only" placeholder="গ্রাম, মহল্লা, বাড়ি বা রাস্তা লিখুন" required>
+            <div class="warn-msg">শুধুমাত্র বাংলা অক্ষর লিখুন!</div>
+          </div>
+          <div class="address-field">
+            <label for="addressUnion">ইউনিয়ন / পৌরসভা</label>
+            <select id="addressUnion" required>
+              <option value="">ইউনিয়ন / পৌরসভা নির্বাচন করুন</option>
+            </select>
+          </div>
+          <div class="address-field">
+            <label for="addressUpazila">উপজেলা / থানা</label>
+            <select id="addressUpazila">
+              <option value="">উপজেলা / থানা নির্বাচন করুন</option>
+              <option value="কুষ্টিয়া সদর">কুষ্টিয়া সদর</option>
+              <option value="কুমারখালী">কুমারখালী</option>
+              <option value="খোকসা">খোকসা</option>
+              <option value="মিরপুর">মিরপুর</option>
+              <option value="দৌলতপুর">দৌলতপুর</option>
+              <option value="ভেড়ামারা">ভেড়ামারা</option>
+            </select>
+          </div>
+          <div class="address-field">
+            <label for="addressDistrict">জেলা</label>
+            <input type="text" id="addressDistrict" value="কুষ্টিয়া" readonly>
+          </div>
         </div>
 
         <div class="form-group">
@@ -841,6 +884,73 @@
     const EXTRA_GUEST_FEE = 400;
     const BKASH_METHOD = 'বিকাশ (bKash)';
     const NAGAD_METHOD = 'নগদ (Nagad)';
+
+    // Location list adapted from nuhil/bangladesh-geocode; see THIRD_PARTY_NOTICES.txt.
+    const KUSHTIA_UNIONS = {
+      'কুষ্টিয়া সদর': ['হাটশ হরিপুর', 'বারখাদা', 'মজমপুর', 'বটতৈল', 'আলামপুর', 'জিয়ারাখী', 'আইলচারা', 'পাটিকাবাড়ী', 'ঝাউদিয়া', 'উজানগ্রাম', 'আব্দালপুর', 'হরিনারায়নপুর', 'মনোহরদিয়া', 'গোস্বামী দুর্গাপুর'],
+      'কুমারখালী': ['কয়া', 'জগন্নাথপুর', 'সদকী', 'শিলাইদহ', 'নন্দলালপুর', 'চাপড়া', 'বাগুলাট', 'যদুবয়রা', 'চাঁদপুর', 'পান্টি', 'চরসাদীপুর'],
+      'খোকসা': ['খোকসা', 'ওসমানপুর', 'জানিপুর', 'শিমুলিয়া', 'জয়ন্তীহাজরা', 'আমবাড়ীয়া', 'বেতবাড়ীয়া', 'শোমসপুর', 'গোপগ্রাম'],
+      'মিরপুর': ['চিথলিয়া', 'বহলবাড়ীয়া', 'তালবাড়ীয়া', 'বারুইপাড়া', 'ফুলবাড়ীয়া', 'আমলা', 'সদরপুর', 'ছাতিয়ান', 'পোড়াদহ', 'কুর্শা', 'আমবাড়ীয়া', 'ধূবইল', 'মালিহাদ'],
+      'দৌলতপুর': ['দৌলতপুর', 'আদাবাড়িয়া', 'হোগলবাড়ীয়া', 'বোয়ালি', 'ফিলিপনগর', 'আড়িয়া', 'খলিশাকুন্ডি', 'চিলমারী', 'মথুরাপুর', 'প্রাগপুর', 'পিয়ারপুর', 'মরিচা', 'রিফাইতপুর', 'রামকৃষ্ণপুর'],
+      'ভেড়ামারা': ['ধরমপুর', 'বাহিরচর', 'মোকারিমপুর', 'জুনিয়াদহ', 'চাঁদগ্রাম', 'বাহাদুরপুর']
+    };
+
+    const addressUpazilaSelect = document.getElementById('addressUpazila');
+    const addressUnionSelect = document.getElementById('addressUnion');
+
+    function resetAddressUnionSelect() {
+      addressUnionSelect.innerHTML = '';
+      const placeholder = document.createElement('option');
+      placeholder.value = '';
+      placeholder.textContent = 'ইউনিয়ন / পৌরসভা নির্বাচন করুন';
+      addressUnionSelect.appendChild(placeholder);
+    }
+
+    function populateAddressUnionOptions(selectedUpazila) {
+      resetAddressUnionSelect();
+      const upazilas = selectedUpazila ? [selectedUpazila] : Object.keys(KUSHTIA_UNIONS);
+      upazilas.forEach(function (upazila) {
+        const group = document.createElement('optgroup');
+        group.label = upazila;
+
+        const townOption = document.createElement('option');
+        townOption.value = upazila + '|town';
+        townOption.dataset.upazila = upazila;
+        townOption.dataset.unionName = 'পৌরসভা / শহর এলাকা';
+        townOption.textContent = 'পৌরসভা / শহর এলাকা (ইউনিয়ন নয়)';
+        group.appendChild(townOption);
+
+        KUSHTIA_UNIONS[upazila].forEach(function (name) {
+          const option = document.createElement('option');
+          option.value = upazila + '|' + name;
+          option.dataset.upazila = upazila;
+          option.dataset.unionName = name;
+          option.textContent = name;
+          group.appendChild(option);
+        });
+
+        addressUnionSelect.appendChild(group);
+      });
+    }
+
+    addressUnionSelect.addEventListener('change', function () {
+      const selectedOption = addressUnionSelect.options[addressUnionSelect.selectedIndex];
+      addressUpazilaSelect.value = selectedOption ? selectedOption.dataset.upazila || '' : '';
+    });
+    addressUpazilaSelect.addEventListener('change', function () {
+      populateAddressUnionOptions(addressUpazilaSelect.value);
+    });
+    populateAddressUnionOptions();
+
+    function getFormattedAddress() {
+      const selectedUnion = addressUnionSelect.options[addressUnionSelect.selectedIndex];
+      return [
+        document.getElementById('addressVillage').value.trim(),
+        'ইউনিয়ন/পৌরসভা: ' + (selectedUnion ? selectedUnion.dataset.unionName || '' : ''),
+        'উপজেলা: ' + addressUpazilaSelect.value,
+        'জেলা: ' + document.getElementById('addressDistrict').value
+      ].join(', ');
+    }
 
     function escapeHtml(value) {
       return (value || '').toString().replace(/[&<>"']/g, char => ({
@@ -1087,7 +1197,10 @@
               <tr>
                 <td style="text-align:left;">
                   <div style="color:#0f172a; font-weight:700; font-size:13px; margin-bottom:4px;">${feeText}</div>
-                  <table class="verified-seal-tag"><tr><td style="padding-right:6px;"><div style="width:16px; height:16px; background:#16a34a; color:#fff; border-radius:50%; text-align:center; font-size:10px; line-height:16px; font-weight:900;">✔</div></td><td style="color:#15803d; font-weight:800; font-size:12.5px; white-space:nowrap;">অনুমোদিত ও নিবন্ধিত প্রতিনিধি</td></tr></table>
+                  <div class="verified-seal-tag">
+                    <span class="verified-seal-icon">✔</span>
+                    <span style="color:#15803d; font-weight:800; font-size:12.5px;">অনুমোদিত ও নিবন্ধিত প্রতিনিধি</span>
+                  </div>
                 </td>
                 <td style="text-align:right;">
                   <div style="font-size:14px; font-weight:800; color:#0f172a;">আহ্বায়ক ও মাদ্রাসা কর্তৃপক্ষ</div>
@@ -1109,6 +1222,7 @@
         scale: 2,
         useCORS: true,
         width: 800,
+        height: card.scrollHeight,
         backgroundColor: '#fffdf7'
       });
       return canvas.toDataURL('image/jpeg', 0.95);
@@ -1427,7 +1541,7 @@
         batch: document.getElementById('batch').value,
         passingYear: document.getElementById('passingYear').value,
         profession: profVal,
-        address: document.getElementById('address').value.trim(),
+        address: getFormattedAddress(),
         phone: normalizePhoneNumber(phoneInput.value),
         photoData: base64Photo,
         photoType: document.getElementById('photo').files[0].type,

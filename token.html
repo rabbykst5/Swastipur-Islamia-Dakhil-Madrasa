@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>সুবর্ণজয়ন্তী উদযাপন ২০২৬ - খাবার টোকেন (লটারি টিকিট স্টাইল)</title>
+    <!-- Tailwind CSS for responsive UI layout -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts for authentic Bengali Typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@500;600;700&family=Noto+Serif+Bengali:wght@600;700;800;900&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Base typography */
+        body {
+            font-family: 'Hind Siliguri', sans-serif;
+            background-color: #eef2f6;
+        }
+
+        .bengali-serif {
+            font-family: 'Noto Serif Bengali', serif;
+        }
+
+        /* Sleek Horizontal Lottery-Ticket-Style Strip */
+        .lottery-ticket {
+            width: 100%;
+            max-width: 390px;
+            height: 122px;
+            background: linear-gradient(135deg, #fffefb 0%, #fbf6ea 55%, #f4ead5 100%);
+            border: 1.5px solid #c59b27;
+            border-radius: 5px;
+            position: relative;
+            display: flex;
+            flex-direction: row;
+            align-items: stretch;
+            overflow: hidden;
+            box-shadow: 0 3px 10px rgba(139, 101, 8, 0.12);
+            page-break-inside: avoid;
+            break-inside: avoid;
+            user-select: none;
+        }
+
+        /* Inner subtle royal double border frame */
+        .lottery-ticket::after {
+            content: "";
+            position: absolute;
+            inset: 2.5px;
+            border: 0.6px solid rgba(197, 155, 39, 0.45);
+            border-radius: 3px;
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        /* Left Counterfoil / Stub (~26% width) */
+        .ticket-stub {
+            width: 26%;
+            min-width: 92px;
+            background: linear-gradient(180deg, #faf2df 0%, #f2e4c6 100%);
+            border-right: 1.5px dashed #b8860b;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px 6px;
+            text-align: center;
+            z-index: 3;
+        }
+
+        /* Semi-circle ticket tear notches on top and bottom of perforation line */
+        .ticket-stub::before,
+        .ticket-stub::after {
+            content: "";
+            position: absolute;
+            right: -6px;
+            width: 11px;
+            height: 11px;
+            background-color: #eef2f6;
+            border: 1.2px solid #c59b27;
+            border-radius: 50%;
+            z-index: 10;
+        }
+        .ticket-stub::before {
+            top: -6px;
+        }
+        .ticket-stub::after {
+            bottom: -6px;
+        }
+
+        /* Right Main Ticket Body (~74% width, or 100% when stub hidden) */
+        .ticket-main {
+            flex: 1;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            padding: 6px 12px 6px 12px;
+            text-align: center;
+            overflow: hidden;
+            z-index: 1;
+        }
+
+        /* Delicate Corner Mandala Motifs for Main Ticket */
+        .corner-motif {
+            position: absolute;
+            width: 36px;
+            height: 36px;
+            pointer-events: none;
+            z-index: 1;
+            opacity: 0.9;
+        }
+        .corner-tl { top: 0; left: 0; }
+        .corner-tr { top: 0; right: 0; transform: scaleX(-1); }
+        .corner-bl { bottom: 0; left: 0; transform: scaleY(-1); }
+        .corner-br { bottom: 0; right: 0; transform: scale(-1, -1); }
+
+        /* Metallic Gold Foil Text Effect */
+        .gold-foil-text {
+            background: linear-gradient(180deg, #dfb444 0%, #a8760d 50%, #7d5204 85%, #c4962c 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0px 0.6px 0.4px rgba(80, 50, 0, 0.25));
+        }
+
+        /* Print Styles: Fit 12-14 sleek horizontal tickets cleanly on A4 paper */
+        @media print {
+            @page {
+                size: A4 portrait;
+                margin: 7mm 8mm;
+            }
+            body {
+                background: #ffffff !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .print-wrapper {
+                padding: 0 !important;
+                margin: 0 !important;
+                max-width: 100% !important;
+            }
+            .token-grid {
+                display: grid !important;
+                grid-template-columns: repeat(2, 1fr) !important;
+                gap: 6px 8px !important;
+                justify-items: center !important;
+            }
+            .lottery-ticket {
+                width: 94mm !important;
+                height: 39mm !important;
+                max-width: none !important;
+                box-shadow: none !important;
+                border: 1px dashed #9e7514 !important;
+                border-radius: 2px !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            .ticket-stub::before,
+            .ticket-stub::after {
+                background-color: #ffffff !important;
+                border-color: #9e7514 !important;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen text-slate-800">
+
+    <!-- Shared SVG Gradient Definitions for fast 1000-ticket rendering -->
+    <svg width="0" height="0" class="hidden" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+            <radialGradient id="sharedCornerGrad" cx="0%" cy="0%" r="100%">
+                <stop offset="0%" stop-color="#8f630c"/>
+                <stop offset="50%" stop-color="#d4a437"/>
+                <stop offset="80%" stop-color="#f5d57a"/>
+                <stop offset="100%" stop-color="#9e6f11"/>
+            </radialGradient>
+            <linearGradient id="sharedMiniSunGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#fae392"/>
+                <stop offset="50%" stop-color="#cfa032"/>
+                <stop offset="100%" stop-color="#8c5d08"/>
+            </linearGradient>
+        </defs>
+    </svg>
+
+    <!-- Top Interactive Control Panel (Hidden during Print) -->
+    <header class="no-print sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-amber-200 shadow-sm">
+        <div class="max-w-6xl mx-auto px-4 py-3.5">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 mb-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-amber-500 to-yellow-700 flex items-center justify-center text-white font-bold text-base shadow">
+                        ৫০
+                    </div>
+                    <div>
+                        <h1 class="text-base sm:text-lg font-bold text-slate-900 bengali-serif">সুবর্ণজয়ন্তী উদযাপন ২০২৬ — খাবার টোকেন (টিকিট স্ট্রিপ)</h1>
+                        <p class="text-xs text-slate-500">স্লিম লটারি টিকিট সাইজ (৯৪mm × ৩৯mm) — এক A4 পেজে ১২-১৪টি টোকেন প্রিন্ট হবে</p>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="resetDefaults()" class="px-3 py-1.5 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-100 text-xs sm:text-sm font-medium transition cursor-pointer">
+                        রিসেট
+                    </button>
+                    <button type="button" onclick="window.print()" class="px-4 py-1.5 rounded-lg bg-gradient-to-r from-amber-600 to-yellow-700 hover:from-amber-700 hover:to-yellow-800 text-white font-semibold text-xs sm:text-sm shadow flex items-center gap-1.5 transition cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/>
+                        </svg>
+                        প্রিন্ট / PDF সেভ করুন
+                    </button>
+                </div>
+            </div>
+
+            <!-- Controls Grid -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5 bg-amber-50/80 p-3 rounded-xl border border-amber-200/90 items-end">
+                <!-- Meal Type Dropdown -->
+                <div>
+                    <label for="mealSelect" class="block text-[11px] font-semibold text-slate-700 mb-1">খাবারের ধরন</label>
+                    <select id="mealSelect" onchange="handleMealChange()" class="w-full rounded-lg border border-amber-300 bg-white px-2.5 py-1.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-amber-500">
+                        <option value="সকালের নাস্তা" selected>সকালের নাস্তা</option>
+                        <option value="দুপুরের খাবার">দুপুরের খাবার</option>
+                        <option value="বিকালের নাস্তা">বিকালের নাস্তা</option>
+                        <option value="রাতের খাবার">রাতের খাবার</option>
+                        <option value="custom">অন্যান্য (লিখুন)...</option>
+                    </select>
+                </div>
+
+                <!-- Custom Meal Input -->
+                <div id="customMealWrapper" class="hidden">
+                    <label for="customMealInput" class="block text-[11px] font-semibold text-slate-700 mb-1">কাস্টম খাবারের নাম</label>
+                    <input type="text" id="customMealInput" oninput="renderTokens()" value="বিশেষ আপ্যায়ন" placeholder="খাবারের নাম" class="w-full rounded-lg border border-amber-300 bg-white px-2.5 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500">
+                </div>
+
+                <!-- Institution / Subtitle -->
+                <div class="lg:col-span-2">
+                    <label for="institutionInput" class="block text-[11px] font-semibold text-slate-700 mb-1">প্রতিষ্ঠান / উপ-শিরোনাম (ঐচ্ছিক)</label>
+                    <input type="text" id="institutionInput" oninput="renderTokens()" placeholder="যেমন: স্বস্তিপুর ইসলামিয়া দাখিল মাদ্রাসা" class="w-full rounded-lg border border-amber-300 bg-white px-2.5 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500">
+                </div>
+
+                <!-- Starting Token Number -->
+                <div>
+                    <label for="startNumInput" class="block text-[11px] font-semibold text-slate-700 mb-1">শুরুর টোকেন নং</label>
+                    <input type="number" id="startNumInput" oninput="renderTokens()" value="145" min="1" max="99999" class="w-full rounded-lg border border-amber-300 bg-white px-2.5 py-1.5 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-amber-500">
+                </div>
+
+                <!-- Total Tokens Count -->
+                <div>
+                    <label for="countInput" class="block text-[11px] font-semibold text-slate-700 mb-1">মোট সংখ্যা (১-১০০০)</label>
+                    <input type="number" id="countInput" oninput="renderTokens()" value="12" min="1" max="1000" class="w-full rounded-lg border border-amber-300 bg-white px-2.5 py-1.5 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-amber-500">
+                </div>
+            </div>
+
+            <!-- Stub Toggle Bar -->
+            <div class="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
+                <label class="inline-flex items-center gap-2 cursor-pointer select-none font-medium text-slate-800">
+                    <input type="checkbox" id="showStubCheckbox" checked onchange="renderTokens()" class="w-4 h-4 rounded accent-amber-600 cursor-pointer">
+                    <span>বাম পাশে ছেঁড়ার মুড়ি অংশ (Counterfoil Stub) দেখান</span>
+                </label>
+                <span class="text-slate-500">টিপস: প্রিন্ট করার সময় পেজ মার্জিন 'Default' বা 'Minimum' রাখলে প্রতি পাতায় ১২-১৪টি টোকেন সুন্দর বসবে।</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Live Preview & Printable Sheet -->
+    <main class="print-wrapper max-w-4xl mx-auto px-4 py-5">
+        <div class="no-print flex items-center justify-between mb-3">
+            <span class="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-slate-700">
+                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                লাইভ প্রিভিউ (<span id="previewCountBadge">১২</span>টি টিকিট স্ট্রিপ)
+            </span>
+            <span class="text-xs text-amber-800 bg-amber-100/80 px-2.5 py-0.5 rounded-full border border-amber-200 font-medium">
+                সাইজ: ৯৪mm × ৩৯mm (কম্প্যাক্ট)
+            </span>
+        </div>
+
+        <!-- 2-Column Ticket Grid -->
+        <div id="tokenGrid" class="token-grid grid grid-cols-1 md:grid-cols-2 gap-3.5 justify-items-center">
+            <!-- Tickets dynamically generated here -->
+        </div>
+    </main>
+
+    <script>
+        /**
+         * Formats an integer into a 4-digit Bengali serial string (e.g., 145 -> "০১৪৫")
+         */
+        function formatBengaliSerial(num) {
+            const bnDigits = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
+            const safeNum = Math.max(0, Math.floor(Number(num) || 0));
+            const padded = String(safeNum).padStart(4, '0');
+            return padded.replace(/\d/g, (digit) => bnDigits[Number(digit)]);
+        }
+
+        /**
+         * Converts plain integers to Bengali digits for UI counters
+         */
+        function toBengaliDigits(num) {
+            const bnDigits = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
+            return String(num).replace(/\d/g, (d) => bnDigits[Number(d)]);
+        }
+
+        /**
+         * Safely escapes user text inputs before rendering into HTML
+         */
+        function escapeHTML(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        /**
+         * Compact Golden Corner Mandala SVG referencing shared gradient for high-speed rendering
+         */
+        const COMPACT_CORNER_SVG = `
+            <svg viewBox="0 0 80 80" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+                <path d="M 0,0 L 66,0 A 66,66 0 0,1 0,66 Z" fill="none" stroke="#c59b27" stroke-width="1.5" stroke-dasharray="2.5 2.5"/>
+                <path d="M 0,0 L 54,0 A 54,54 0 0,1 0,54 Z" fill="url(#sharedCornerGrad)" stroke="#8f630c" stroke-width="1"/>
+                <path d="M 0,0 L 40,0 A 40,40 0 0,1 0,40 Z" fill="#fcf7eb"/>
+                <path d="M 0,0 L 32,0 A 32,32 0 0,1 0,32 Z" fill="url(#sharedCornerGrad)"/>
+                <path d="M 0,0 L 16,0 A 16,16 0 0,1 0,16 Z" fill="#fcf7eb"/>
+            </svg>`;
+
+        /**
+         * Compact Inline Golden Jubilee Header Lockup referencing shared gradient
+         */
+        const COMPACT_EMBLEM_HTML = `
+            <div class="flex items-center justify-center gap-1.5 leading-none mt-0.5">
+                <!-- Mini Rising Sun '৫০' Icon -->
+                <svg viewBox="0 0 54 32" class="w-8 h-5 shrink-0" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M 3,28 A 24,24 0 0,1 51,28 Q 39,25 27,29 Q 15,25 3,28 Z" fill="url(#sharedMiniSunGrad)" stroke="#8c5d08" stroke-width="1"/>
+                    <path d="M 13,28 A 14,14 0 0,1 41,28 Q 27,24 13,28 Z" fill="#fff4c8" opacity="0.75"/>
+                    <text x="27" y="25" text-anchor="middle" font-family="'Noto Serif Bengali', serif" font-weight="900" font-size="13.5" fill="#5e3900">৫০</text>
+                </svg>
+
+                <!-- Golden Title & Year -->
+                <div class="flex flex-col items-start text-left">
+                    <span class="bengali-serif gold-foil-text text-[16px] font-black tracking-tight leading-none">
+                        সুবর্ণ জয়ন্তী
+                    </span>
+                    <span class="bengali-serif text-[10.5px] font-bold text-neutral-800 tracking-wide mt-0.5 leading-none">
+                        উদযাপন ২০২৬
+                    </span>
+                </div>
+            </div>`;
+
+        /**
+         * Toggles custom meal text input visibility
+         */
+        function handleMealChange() {
+            const mealSelect = document.getElementById('mealSelect');
+            const customWrapper = document.getElementById('customMealWrapper');
+            if (mealSelect.value === 'custom') {
+                customWrapper.classList.remove('hidden');
+            } else {
+                customWrapper.classList.add('hidden');
+            }
+            renderTokens();
+        }
+
+        /**
+         * Resets all controls back to default values
+         */
+        function resetDefaults() {
+            document.getElementById('mealSelect').value = 'সকালের নাস্তা';
+            document.getElementById('customMealWrapper').classList.add('hidden');
+            document.getElementById('customMealInput').value = 'বিশেষ আপ্যায়ন';
+            document.getElementById('institutionInput').value = '';
+            document.getElementById('startNumInput').value = 145;
+            document.getElementById('countInput').value = 12;
+            document.getElementById('showStubCheckbox').checked = true;
+            renderTokens();
+        }
+
+        /**
+         * Renders all horizontal lottery-style food token strips into the preview grid
+         */
+        function renderTokens() {
+            try {
+                const grid = document.getElementById('tokenGrid');
+                const mealSelect = document.getElementById('mealSelect').value;
+                const customMeal = document.getElementById('customMealInput').value.trim();
+                const institution = document.getElementById('institutionInput').value.trim();
+                const showStub = document.getElementById('showStubCheckbox').checked;
+                const startNum = Math.max(1, parseInt(document.getElementById('startNumInput').value, 10) || 1);
+                let count = parseInt(document.getElementById('countInput').value, 10) || 1;
+
+                // Clamp count between 1 and 1000 for bulk generation
+                count = Math.min(Math.max(count, 1), 1000);
+
+                const activeMeal = mealSelect === 'custom'
+                    ? (customMeal || 'খাবার')
+                    : mealSelect;
+
+                const safeMealHTML = escapeHTML(activeMeal);
+                const institutionHTML = institution
+                    ? `<div class="text-[9.5px] font-semibold text-amber-900/90 mt-0.5 px-5 truncate max-w-full leading-none">${escapeHTML(institution)}</div>`
+                    : '';
+
+                document.getElementById('previewCountBadge').textContent = toBengaliDigits(count);
+
+                const ticketsHTML = new Array(count);
+
+                for (let i = 0; i < count; i++) {
+                    const serialBn = formatBengaliSerial(startNum + i);
+
+                    const stubSection = showStub ? `
+                        <div class="ticket-stub">
+                            <div class="leading-tight">
+                                <div class="bengali-serif text-[10.5px] font-extrabold text-amber-900">সুবর্ণজয়ন্তী</div>
+                                <div class="bengali-serif text-[9.5px] font-bold text-neutral-700">উদযাপন ২০২৬</div>
+                            </div>
+                            <div class="my-auto px-1 py-0.5 rounded bg-amber-100/80 border border-amber-300/80 w-full">
+                                <div class="bengali-serif text-[10.5px] font-bold text-neutral-900 leading-tight truncate">
+                                    ${safeMealHTML}
+                                </div>
+                            </div>
+                            <div class="bengali-serif text-[11px] font-bold text-neutral-900 leading-none">
+                                নং: <span class="text-[#d61f1f] font-extrabold text-[12.5px]">${serialBn}</span>
+                            </div>
+                        </div>
+                    ` : '';
+
+                    ticketsHTML[i] = `
+                        <article class="lottery-ticket">
+                            ${stubSection}
+
+                            <div class="ticket-main">
+                                <!-- Four Delicate Golden Corner Mandalas -->
+                                <div class="corner-motif corner-tl">${COMPACT_CORNER_SVG}</div>
+                                <div class="corner-motif corner-tr">${COMPACT_CORNER_SVG}</div>
+                                <div class="corner-motif corner-bl">${COMPACT_CORNER_SVG}</div>
+                                <div class="corner-motif corner-br">${COMPACT_CORNER_SVG}</div>
+
+                                <!-- Top Golden Jubilee Header -->
+                                <div class="z-10 w-full flex flex-col items-center">
+                                    ${COMPACT_EMBLEM_HTML}
+                                    ${institutionHTML}
+                                </div>
+
+                                <!-- Center Bold Meal Title -->
+                                <div class="z-10 my-auto">
+                                    <h2 class="bengali-serif text-[18px] sm:text-[19px] font-extrabold text-neutral-950 tracking-tight leading-tight">
+                                        ${safeMealHTML} টোকেন
+                                    </h2>
+                                </div>
+
+                                <!-- Bottom Crimson Serial Number -->
+                                <div class="z-10">
+                                    <p class="bengali-serif text-[12.5px] font-bold text-neutral-900 leading-none">
+                                        টোকেন নং: <span class="text-[#d61f1f] font-extrabold text-[14.5px] tracking-wider ml-0.5">${serialBn}</span>
+                                    </p>
+                                </div>
+                            </div>
+                        </article>
+                    `;
+                }
+
+                grid.innerHTML = ticketsHTML.join('');
+            } catch (error) {
+                console.error('Error generating tickets:', error);
+            }
+        }
+
+        // Initial render on page load
+        window.addEventListener('DOMContentLoaded', renderTokens);
+    </script>
+</body>
+</html>
