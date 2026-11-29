@@ -428,14 +428,15 @@
           <th>শিক্ষার্থীর নাম ও তথ্য</th>
           <th>পাসের সন / ব্যাচ</th>
           <th>মোবাইল নম্বর</th>
-          <th>পেমেন্ট ও TrxID</th>
+          <th>পেমেন্ট</th>
+          <th>TrxID</th>
           <th>স্ট্যাটাস</th>
           <th>অ্যাকশন বাটনসমূহ</th>
         </tr>
       </thead>
       <tbody id="tableBody">
         <tr>
-          <td colspan="6" style="text-align: center; padding: 40px; color: #64748b;">ডাটা লোড হচ্ছে, অনুগ্রহ করে অপেক্ষা করুন...</td>
+          <td colspan="7" style="text-align: center; padding: 40px; color: #64748b;">ডাটা লোড হচ্ছে, অনুগ্রহ করে অপেক্ষা করুন...</td>
         </tr>
       </tbody>
     </table>
@@ -443,7 +444,7 @@
 
   <script>
     const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxhGJXqi5sqTO-WrAO5oGgiQxFfRKJ7lOA7M7XUS3LqLTnCgOjMqoDInP2TsvXU5l3hOw/exec';
-    const ADMIN_PASSWORD = 'admin123';
+    const ADMIN_PASSWORD = 'R@bby2026';
     const REG_FEE = 1000;
 
     let allStudents = [];
@@ -526,7 +527,7 @@
       } catch (err) {
         console.error("Fetch Error:", err);
         if (tbody) {
-          tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:#dc2626; padding:30px;">
+          tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:#dc2626; padding:30px;">
             তথ্য লোড করতে সমস্যা হয়েছে! (${err.message})<br>
             <small style="color:#64748b;">পুনরায় চেষ্টা করতে "🔄 রিফ্রেশ" বাটনে ক্লিক করুন।</small>
           </td></tr>`;
@@ -649,7 +650,7 @@
       tbody.innerHTML = '';
 
       if (list.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:35px; color:#64748b;">কোনো শিক্ষার্থীর তথ্য পাওয়া যায়নি।</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:35px; color:#64748b;">কোনো শিক্ষার্থীর তথ্য পাওয়া যায়নি।</td></tr>`;
         return;
       }
 
@@ -670,7 +671,7 @@
           `আসসালামু আলাইকুম ${s.name} ভাই,\n` +
           `স্বস্তিপুর ইসলামিয়া দাখিল মাদ্রাসার সুবর্ণজয়ন্তী উৎসবের জন্য আপনার রেজিস্ট্রেশন ফি ১০০০/- টাকা সফলভাবে অনুমোদিত হয়েছে (Received)।\n\n` +
           `লিংক থেকে আপনার অফিসিয়াল ডিজিটাল আমন্ত্রণপত্রটি (JPG) ডাউনলোড করে নিন:\n` +
-          `https://tinyurl.com/swastipur/\n\n` +
+          `https://registration.mykushtia.com/\n\n` +
           `ধন্যবাদান্তে,\nসুবর্ণজয়ন্তী পরিষদ`
         );
 
@@ -694,7 +695,9 @@
           </td>
           <td>
             <div><strong>${s.payMethod || 'পেমেন্ট'}</strong> (১০০০/=)</div>
-            <div style="font-family:monospace; font-size:11.5px; color:#64748b;">Trx: ${s.trxId || 'N/A'}</div>
+          </td>
+          <td>
+            <span style="font-family:monospace; font-size:12px; color:#334155;">${s.trxId || 'N/A'}</span>
           </td>
           <td>
             <select class="status-select ${st}" onchange="changeStatus('${cleanPhone}', '${s.name}', this.value, this)">

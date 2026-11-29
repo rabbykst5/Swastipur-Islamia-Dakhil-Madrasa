@@ -698,7 +698,7 @@
         <div class="payment-box">
           <div class="fee-badge-container">
             <span class="title">💳 রেজিস্ট্রেশন চাঁদা পরিশোধের মাধ্যম</span>
-            <span class="fee-tag">ফি: ১০০০/= (এক হাজার টাকা)</span>
+            <span class="fee-tag">ফি: ১০০০  (এক হাজার টাকা)</span>
           </div>
 
           <div class="payment-instruction-card">
@@ -711,18 +711,18 @@
             </div>
             <div id="copyToast">✅ আপনার Send Money নম্বর কপি হয়েছে! বিকাশ/নগদ অ্যাপে পেস্ট করে নিশ্চিন্তে টাকা পাঠান।</div>
             <div style="margin-top: 10px;" id="feeInstruction">
-              বিকাশ (bKash) পার্সোনাল নম্বরে খরচ সহ <span class="amount-highlight">১০২০ টাকা</span> Send Money করুন।
+              বিকাশ (bKash) পার্সোনাল নম্বরে খরচ সহ <span class="amount-highlight">১০০০  টাকা</span> Send Money করুন।
             </div>
           </div>
 
           <div class="pay-methods">
             <label class="pay-opt">
               <input type="radio" name="payMethod" value="বিকাশ (bKash)" checked onchange="updatePaymentMethod(this.value)"> 
-              বিকাশ (Send Money ১০২০ টাকা)
+              বিকাশ (Send Money ১০০০  টাকা)
             </label>
             <label class="pay-opt">
               <input type="radio" name="payMethod" value="নগদ (Nagad)" onchange="updatePaymentMethod(this.value)"> 
-              নগদ (Send Money ১০১৫ টাকা)
+              নগদ (Send Money ১০০০  টাকা)
             </label>
           </div>
 
@@ -744,7 +744,7 @@
           </div>
         </div>
 
-        <button type="submit" id="btnSubmit" class="btn-submit" style="display: none;">১০০০/- টাকা ফি সহ নিবন্ধন সম্পন্ন করুন</button>
+        <button type="submit" id="btnSubmit" class="btn-submit" style="display: none;">১০০০  টাকা ফি সহ নিবন্ধন সম্পন্ন করুন</button>
         <div id="statusMsg" class="status-msg"></div>
       </form>
     </section>
@@ -836,9 +836,9 @@
     function updatePaymentMethod(method) {
       const feeText = document.getElementById('feeInstruction');
       if (method === 'বিকাশ (bKash)') {
-        feeText.innerHTML = 'বিকাশ (bKash) পার্সোনাল নম্বরে খরচ সহ <span class="amount-highlight">১০২০ টাকা</span> Send Money করুন।';
+        feeText.innerHTML = 'বিকাশ (bKash) পার্সোনাল নম্বরে খরচ সহ <span class="amount-highlight">১০০০  টাকা</span> Send Money করুন।';
       } else if (method === 'নগদ (Nagad)') {
-        feeText.innerHTML = 'নগদ (Nagad) পার্সোনাল নম্বরে খরচ সহ <span class="amount-highlight">১০১৫ টাকা</span> Send Money করুন।';
+        feeText.innerHTML = 'নগদ (Nagad) পার্সোনাল নম্বরে খরচ সহ <span class="amount-highlight">১০০০  টাকা</span> Send Money করুন।';
       }
     }
 
@@ -977,7 +977,7 @@
                 <table class="footer-identity-table">
                   <tr>
                     <td style="text-align: left;">
-                      <div style="color:#0f172a; font-weight:700; font-size:13px; margin-bottom: 4px;">রেজিস্ট্রেশন ফি: ১০০০/= পরিশোধিত</div>
+                      <div style="color:#0f172a; font-weight:700; font-size:13px; margin-bottom: 4px;">রেজিস্ট্রেশন ফি: ১০০০  পরিশোধিত</div>
                       
                       <!-- Table Structure for Zero-Blank Seal Badge -->
                       <table class="verified-seal-tag">
@@ -1182,7 +1182,7 @@
       .then(res => res.json())
       .then(data => {
         btnSub.disabled = false;
-        btnSub.innerText = '১০০০/- টাকা ফি সহ নিবন্ধন সম্পন্ন করুন';
+        btnSub.innerText = '১০০০  টাকা ফি সহ নিবন্ধন সম্পন্ন করুন';
 
         if (data.status === 'success') {
           statusMsg.className = 'status-msg success';
@@ -1203,7 +1203,7 @@
       })
       .catch(err => {
         btnSub.disabled = false;
-        btnSub.innerText = '১০০০/- টাকা ফি সহ নিবন্ধন সম্পন্ন করুন';
+        btnSub.innerText = '১০০০  টাকা ফি সহ নিবন্ধন সম্পন্ন করুন';
         statusMsg.className = 'status-msg error';
         statusMsg.innerText = 'সার্ভারে সংযোগ পেতে সমস্যা হয়েছে। আবার চেষ্টা করুন।';
       });
